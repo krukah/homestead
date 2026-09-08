@@ -1,0 +1,51 @@
+// The "dev" workspace. Launched by `start` (see ~/.zshrc).
+//
+// No `cwd` is set anywhere in this layout, at the layout level or per pane.
+// That is deliberate: every pane inherits the directory zellij was launched
+// from, so `start` opens the workspace rooted at whatever repo you are in.
+// One session per repo, no path baked into the config.
+
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="zellij:tab-bar"
+        }
+        children
+        pane size=1 borderless=true {
+            plugin location="zellij:status-bar"
+        }
+    }
+
+    // Claude Code, attached to the Neovim running in the `edit` tab.
+    // Waits (up to 10s) for Neovim to register an IDE socket before launching,
+    // otherwise `--ide` finds nothing to attach to and starts detached.
+    tab name="cc" focus=true hide_floating_panes=true {
+        pane command="zsh" focus=true {
+            args "-ic" "for _ in $(seq 40); do grep -rq Neovim ~/.claude/ide 2>/dev/null && break; sleep 0.25; done; claude --ide"
+        }
+    }
+
+    tab name="edit" hide_floating_panes=true {
+        pane command="zsh" {
+            args "-ic" "nvim .; exec zsh"
+        }
+    }
+
+    tab name="git" hide_floating_panes=true {
+        pane split_direction="vertical" {
+            pane command="gh" size="50%" {
+                args "dash"
+            }
+            pane command="lazygit" size="50%"
+        }
+    }
+
+    tab name="docker" hide_floating_panes=true {
+        pane command="lazydocker"
+    }
+
+    // Plain shell. Somewhere to run tests without stealing a tool's pane.
+    tab name="sh" hide_floating_panes=true {
+        pane command="zsh"
+    }
+}

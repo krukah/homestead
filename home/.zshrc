@@ -165,3 +165,57 @@ aws_prompt_info() {
 }
 setopt PROMPT_SUBST
 PROMPT='$(aws_prompt_info)'$PROMPT
+
+[ -f "/Users/krukah/.ghcup/env" ] && . "/Users/krukah/.ghcup/env" # ghcup-env
+export PATH="$HOME/.pulumi/bin:$PATH"
+
+# ── Editor ────────────────────────────────────────────────────────────────
+# Neovim (LazyVim). Config lives at ~/.config/nvim.
+export EDITOR="nvim"
+export VISUAL="nvim"
+alias v="nvim"
+alias vi="nvim"
+
+# ── Workspace ─────────────────────────────────────────────────────────────
+# `start` opens the zellij "dev" workspace: cc / edit / git / docker / sh.
+# The layout sets no cwd, so every pane inherits the directory you launch
+# from. Session name is derived from that directory, so each repo gets its
+# own session and `start` in a repo you already opened reattaches to it.
+#
+#   start            in ~/Code/monorepo  -> session "monorepo"
+#   start ~/Code/sdr                     -> session "sdr"
+#   start --fresh    kill the session for this dir and rebuild it
+#
+# Layout: ~/.config/zellij/layouts/dev.kdl
+start() {
+  if [[ -n "$ZELLIJ" ]]; then
+    echo "Already inside zellij ($ZELLIJ_SESSION_NAME). Detach (Ctrl-g then q) or open a new window."
+    return 1
+  fi
+
+  local fresh=0
+  local dir="$PWD"
+  while (( $# )); do
+    case "$1" in
+      --fresh|-f) fresh=1 ;;
+      *) dir="$1" ;;
+    esac
+    shift
+  done
+
+  [[ -d "$dir" ]] || { echo "start: no such directory: $dir"; return 1 }
+  cd "$dir" || return 1
+
+  # Prefer the repo root over wherever inside it you happen to be standing,
+  # so `start` from a subdirectory lands in the same session as the root.
+  local root
+  root="$(git rev-parse --show-toplevel 2>/dev/null)" && cd "$root"
+
+  # Session names are an identifier namespace; anything but [A-Za-z0-9_-] breaks.
+  local session="${PWD:t}"
+  session="${session//[^A-Za-z0-9_-]/-}"
+
+  (( fresh )) && zellij delete-session "$session" --force 2>/dev/null
+  zellij attach "$session" 2>/dev/null \
+    || zellij --session "$session" --new-session-with-layout dev
+}

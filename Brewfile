@@ -87,6 +87,8 @@ brew "watchman"
 brew "websocat"
 # Symlink farm manager — used by bootstrap.sh to install dotfiles
 brew "stow"
+# Terminal workspace with batteries included — the `start` workspace runs on it
+brew "zellij"
 # Programming language designed for robustness, optimality, and clarity
 brew "zig"
 # Cross-platform make

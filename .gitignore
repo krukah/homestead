@@ -23,3 +23,18 @@ home/.config/uv/uv-receipt.json
 # real account IDs / server addresses back into the public repo.
 home/.aws/config
 home/.ssh/config
+home/.config/gh/hosts.yml
+
+# Claude Code: track only the config worth sharing. Everything else under
+# ~/.claude is session state, caches, logs, and transcript content.
+home/.claude/*
+!home/.claude/settings.json
+!home/.claude/statusline.sh
+!home/.claude/usage-refresh.sh
+
+# Neovim: plugin state, sessions, and swap. lazy-lock.json IS tracked --
+# it pins the plugin set so a fresh machine installs the same versions.
+home/.local/share/nvim/
+home/.local/state/nvim/
+*.bak
+home/.zshrc-e
