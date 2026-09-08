@@ -1,0 +1,29 @@
+# Ghostty. Deliberately thin.
+#
+# zellij owns tabs, panes and sessions. Ghostty's job is to be one fast
+# window that gets out of the way, so nothing here duplicates a zellij
+# feature -- two layers competing for the same keys is how you end up
+# unable to remember which Ctrl-t you just pressed.
+#
+# Reload after editing:  cmd+shift+,
+# See every default:     ghostty +show-config --default --docs
+
+theme = TokyoNight
+font-family = "JetBrainsMono Nerd Font Mono"
+font-size = 14
+
+# Room to breathe; the zellij status bar sits right at the bottom edge.
+window-padding-x = 8
+window-padding-y = 4
+
+# zellij already persists everything. A confirm dialog on close is asking
+# about work that survives the close.
+confirm-close-surface = false
+
+# Scrollback is zellij's job too (Ctrl-g s). Keep Ghostty's small so the
+# two don't both hold the same megabytes.
+scrollback-limit = 1000000
+
+# macOS sends Option as a dead-key composer by default, which eats alt
+# bindings before any program sees them. Pass it through.
+macos-option-as-alt = true

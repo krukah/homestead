@@ -129,6 +129,8 @@ brew "hashicorp/tap/terraform"
 brew "pulumi/tap/pulumi"
 # --- editors / terminals ---
 cask "cursor"
+# Nerd Font — LazyVim and the zellij status bar render glyphs from it
+cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
 cask "sublime-text"
 cask "visual-studio-code"
