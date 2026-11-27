@@ -1,0 +1,26 @@
+# Containers for the mini. Run with `hs server up` (OrbStack provides Docker).
+#
+# Models run natively on the GPU via the Ollama launchd agent (see
+# modules/darwin/profiles/server.nix); containers can't reach the GPU, so only
+# the web UI lives here.
+#
+# From your phone/laptop over Tailscale, after a one-time
+#   tailscale serve --bg --https=443 http://127.0.0.1:3000
+# open https://mini.<your-tailnet>.ts.net
+name: homestead
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    environment:
+      # host.docker.internal is the Mac itself, where Ollama listens.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      WEBUI_NAME: homestead
+    volumes:
+      - open-webui:/app/backend/data
+
+volumes:
+  open-webui:

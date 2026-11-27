@@ -1,59 +1,167 @@
 # homestead
 
-My Mac, in a repo.
+My Macs, in a repo. [nix-darwin](https://github.com/nix-darwin/nix-darwin) for the
+system, [home-manager](https://github.com/nix-community/home-manager) for my user,
+Homebrew (driven by Nix) for GUI apps. One command builds a new Mac; one command
+applies every change after that.
 
-Run `./bootstrap.sh` on a fresh machine. Walk away. Come back to a working laptop.
+## New Mac
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/krukah/homestead/main/bootstrap.sh)
+```
+
+It asks which machine this is (`laptop` or `mini`), then: Command Line Tools →
+Nix → clone this repo to `~/Code/homestead` → build → activate. Walk away. Re-run
+it if anything fails partway; every step is idempotent.
+
+(Use `bash <(curl …)`, not `curl … | bash`: the pipe takes the keyboard away from
+the installers that need your password.)
+
+## Day to day
+
+Everything goes through `hs`:
+
+| | |
+|---|---|
+| `hs switch` | build, show the package diff, activate |
+| `hs build` | same, without activating (what *would* change) |
+| `hs update` | bump all inputs (nixpkgs, nix-darwin, …), then switch |
+| `hs upgrade` | upgrade Homebrew apps |
+| `hs rollback` | back to the previous generation |
+| `hs gc` | drop generations older than 30 days |
+| `hs check` | evaluate every machine (catches typos on hosts you're not on) |
+| `hs server up` | start the containers in `server/compose.yaml` |
+
+Making changes:
+
+- **CLI tool:** add it to `modules/home/packages.nix` ([search](https://search.nixos.org/packages)), `hs switch`.
+- **Mac app:** add the cask to `modules/darwin/homebrew.nix` (every Mac) or a profile, `hs switch`.
+- **macOS setting:** `system.defaults` in `modules/darwin/system.nix` ([options](https://nix-darwin.github.io/nix-darwin/manual/)).
+- **Dotfile a tool rewrites itself** (btop, Zed, Claude Code…): put it under `home/`,
+  `git add` it, `hs switch`. It's symlinked to the live checkout, so editing
+  `~/.config/zed/settings.json` *is* editing the repo. Commit when happy.
+- **Try something once:** `, cowsay hi` runs any nixpkgs program without installing it.
+- **New project:** `nix flake init -t ~/Code/homestead#rust` (or `node`, `python`,
+  `go`, `haskell`, `zig`, `ocaml`, `scala`, `default`), then `direnv allow`. The
+  project's toolchain loads whenever you `cd` in, pinned by its own `flake.lock`.
+
+Flakes only see files git knows about: `git add` new files before `hs switch`.
 
 ## What's here
 
 ```
 homestead/
-├── Brewfile                 brew bundle dump --describe
-├── vscode-extensions.txt    code --list-extensions
-├── bootstrap.sh             the one script that does everything
-├── home/                    dotfiles, mirror of $HOME
-└── scripts/
-    ├── defaults.sh          macOS prefs (grow this as I notice things)
-    └── toolchains.sh         rust, node, uv, go, haskell, zig, lean, java, scala
+├── flake.nix              inputs + one darwinConfigurations entry per Mac
+├── flake.lock             exact versions of everything; `hs update` bumps it
+├── bootstrap.sh           fresh Mac → configured Mac
+├── hosts/
+│   ├── laptop.nix         daily driver: everything
+│   ├── mini.nix           M5 Mac mini: home server
+│   └── ci.nix             GitHub Actions runner (CI runs the real bootstrap)
+├── modules/
+│   ├── darwin/            system: Nix, macOS defaults, Touch ID sudo, Homebrew,
+│   │   └── profiles/      workstation (all the apps) / server (always-on, LLMs)
+│   └── home/              user: zsh, git, CLI tools, toolchains, dotfile links, VS Code
+├── home/                  live-editable dotfiles, mirror of $HOME
+├── pkgs/hs.nix            the hs command
+├── server/compose.yaml    containers for the mini (Open WebUI)
+└── templates/             per-project dev shells
 ```
 
-`home/` is stow'd into `$HOME`. No prefix magic. The repo's `home/.zshrc`
-becomes `~/.zshrc` (a symlink, but you don't have to think about that).
+## The mini
 
-## Day to day
+The `server` profile keeps it awake forever, restarts it after a power cut,
+turns on SSH and Screen Sharing, runs `tailscaled` as a boot-time daemon, and runs
+Ollama on the GPU as a launchd agent. OrbStack and LM Studio come from Homebrew.
 
-- New brew formula: `brew bundle dump --describe --force` and commit.
-- New dotfile worth tracking: drop it in `home/`, `cd ~/Code/homestead && stow -R home`.
-- New macOS pref: capture the `defaults write` line in `scripts/defaults.sh`.
-- Fix something on the live machine: edit `home/foo` directly (it's the same file via symlink), commit.
+Once, after bootstrap:
 
-## What's not here
+```bash
+sudo tailscale up
+```
 
-OAuth tokens (`gh`, `gcloud`, `auth0`, `github-copilot`), AWS creds + SSO, Claude
-session state, Zed embeddings, SSH/GPG private keys. All of those re-auth or get
-restored from 1Password on a new machine.
+```bash
+ollama pull qwen3:8b
+```
 
-`~/.aws/config` and `~/.ssh/config` are also intentionally untracked. Tools
-rewrite them in place (`aws configure sso`, adding a `Host` block), and a
-tracked symlink would mean those edits get committed back to a public repo.
-Run `aws configure sso` and edit `~/.ssh/config` directly on each machine.
+Open OrbStack once so its engine is running, then:
 
-Chrome PWAs (Google Docs/Sheets/Slides launchers) — open Chrome, navigate to the
-service, three-dot menu → Cast/Save/Share → Install page as App.
+```bash
+hs server up
+```
 
-## Secrets
+Open WebUI is now at http://localhost:3000. To reach it (and the Ollama API)
+from anywhere on your tailnet over HTTPS:
 
-`home/.zshrc` doesn't hold any. API keys live in `~/.zshrc.local` (gitignored).
-On a new machine: sign into 1Password, put the keys in `~/.zshrc.local`, done.
+```bash
+tailscale serve --bg --https=443 http://127.0.0.1:3000
+```
+
+```bash
+tailscale serve --bg --https=11434 http://127.0.0.1:11434
+```
+
+Knobs in `hosts/mini.nix`:
+
+- `homestead.server.gpuMemoryLimitMB`: let the GPU wire more RAM, so bigger
+  models fit (leave ~8 GB for macOS).
+- `homestead.server.sshKeys`: public keys allowed to SSH in.
+- `homestead.server.linuxBuilder.enable`: a small NixOS VM that builds Linux
+  packages and container images for the Mac.
+
+For Ollama to come back after a power cut, someone has to be logged in:
+System Settings → Users & Groups → Automatically log in (requires FileVault off;
+that's the trade-off for an unattended box).
+
+## Moving the existing laptop over
+
+The laptop was set up by the old Brewfile + stow bootstrap (commit `2782441`).
+To switch it to this:
+
+1. Check `homestead.user` in `hosts/laptop.nix` matches `id -un`
+   (bootstrap offers to fix it if not).
+2. `cd ~/Code/homestead && ./bootstrap.sh laptop`. It installs Nix, takes over
+   `/opt/homebrew` without uninstalling anything, and replaces the stow links.
+   Where stow linked a whole directory into the repo (e.g. `~/.config`), it
+   becomes a real directory again with its contents copied out, so app state
+   that was written through it (gh, gcloud, Claude…) is kept. Leftovers then
+   show up as untracked files in `git status`; delete them once all is well.
+3. Open a new terminal. Same prompt, same aliases; tools now come from Nix
+   (`which rg` → `/etc/profiles/per-user/…`).
+4. The old toolchain managers are no longer loaded and can go once you're
+   happy: `~/.nvm`, `~/.sdkman`, `~/.ghcup`, `~/.oh-my-zsh`. `~/.rustup` and
+   `~/.cargo` stay: Nix's rustup uses them.
+5. Homebrew formulae that Nix now provides are still installed, but Nix's come
+   first on PATH. `brew leaves` lists them. When ready, set
+   `homebrew.onActivation.cleanup = "uninstall"` in `hosts/laptop.nix` and
+   `hs switch` to remove everything not in the config. (If you run Postgres via
+   `brew services`, migrate that first.)
+
+## Not in the repo
+
+OAuth tokens (`gh`, `gcloud`, `auth0`), AWS creds + SSO, SSH/GPG private keys,
+Claude session state. They re-auth or come from 1Password on a new machine.
+`~/.aws/config` and `~/.ssh/config` are intentionally untracked: tools rewrite
+them in place, and a tracked copy would leak account IDs and hostnames into a
+public repo.
+
+API keys live in `~/.zshrc.local` (gitignored, sourced by `~/.zshrc`).
+
+`~/.gitconfig` is a plain local file for anything `git config --global` writes;
+identity and defaults live in `modules/home/git.nix`.
+
+## CI
+
+Every push and PR: evaluates every host and template, checks formatting and
+lint, builds the `mini` and `laptop` systems on Apple silicon, and runs the real
+`bootstrap.sh` on a clean macOS runner (host `ci`), then checks the result.
 
 ## If you fork this
 
-Two things to swap before running `bootstrap.sh`:
-
-- `bootstrap.sh` — change `REPO_URL` to your fork.
-- `home/.gitconfig` — your `name` and `email`.
-
-Everything else uses `$HOME` and works on any macOS account.
+- `bootstrap.sh`: change `REPO_URL`.
+- `hosts/*.nix`: your username (`homestead.user`).
+- `modules/home/git.nix`: your name and email.
 
 ## License
 

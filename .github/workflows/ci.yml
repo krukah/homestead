@@ -1,0 +1,80 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fast: evaluate every machine for every system, check formatting and lint.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - name: Evaluate all outputs (every host, template, shell)
+        run: nix flake check --no-build --all-systems
+      - name: Formatting
+        run: nix fmt -- --ci
+      - name: Lint bootstrap.sh
+        run: nix develop -c bash -c 'shellcheck bootstrap.sh && shfmt -d -i 2 -ci bootstrap.sh'
+
+  # Build each Mac's full system closure on real Apple silicon.
+  build:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [mini, laptop]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - name: Build ${{ matrix.host }}
+        run: nix build -L .#darwinConfigurations.${{ matrix.host }}.system
+
+  # The real thing: a clean macOS VM, the actual bootstrap.sh, then checks that
+  # the machine ended up configured.
+  bootstrap:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: bootstrap.sh (host ci)
+        env:
+          HOMESTEAD_HOST: ci
+          HOMESTEAD_YES: "1"
+          HOMESTEAD_REPO_DIR: ${{ github.workspace }}
+        run: ./bootstrap.sh
+
+      - name: The machine is configured
+        shell: zsh -l {0}
+        run: |
+          set -euxo pipefail
+          hs status
+          test "$(cat /etc/homestead/host)" = ci
+          # CLI tools come from Nix, ahead of Homebrew on PATH
+          for t in rg fd gh nh hs jq uv rustup node go; do command -v "$t"; done
+          [[ "$(command -v rg)" == /etc/profiles/per-user/* ]]
+          echo "EDITOR=$EDITOR JAVA_HOME=$JAVA_HOME"
+          test "$EDITOR" = nvim
+          # Homebrew cask from the config (brew joins PATH in interactive shells only)
+          /opt/homebrew/bin/brew list --cask stats
+          # System settings
+          test "$(defaults read com.apple.finder ShowPathbar)" = 1
+          test "$(defaults read NSGlobalDomain KeyRepeat)" = 2
+          grep -q pam_tid.so /etc/pam.d/sudo_local
+          # Server profile: tailscaled daemon, ollama agent
+          sudo launchctl print system/com.tailscale.tailscaled >/dev/null
+          launchctl print "gui/$(id -u)/org.nixos.ollama" >/dev/null || launchctl list | grep -q org.nixos.ollama
+          # Dotfiles are live symlinks into the checkout
+          test "$(readlink ~/.config/btop/btop.conf)" = "$GITHUB_WORKSPACE/home/.config/btop/btop.conf"
+          # zsh comes up clean with oh-my-zsh and the aliases
+          zsh -ic 'alias gst && echo "$ZSH"' | grep -q oh-my-zsh
+
+      - name: A second switch is a no-op that still succeeds
+        shell: zsh -l {0}
+        run: hs switch
