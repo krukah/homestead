@@ -39,7 +39,6 @@ in
   config = lib.mkIf cfg.profiles.server.enable {
     homebrew.casks = [
       "lm-studio" # MLX models, fastest path on Apple silicon
-      "orbstack" # Docker engine + Linux VMs; runs server/compose.yaml
     ];
 
     environment.systemPackages = [ pkgs.ollama ];

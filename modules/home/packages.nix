@@ -44,10 +44,8 @@
     ssm-session-manager-plugin
     terraform
 
-    # containers (Docker Desktop / OrbStack ship the docker CLI itself)
-    colima
+    # containers: OrbStack (a cask) is the engine and ships the docker CLI
     lazydocker
-    podman
 
     # data
     dbmate

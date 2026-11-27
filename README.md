@@ -127,12 +127,15 @@ To switch it to this:
    becomes a real directory again with its contents copied out, so app state
    that was written through it (gh, gcloud, Claude…) is kept. Leftovers then
    show up as untracked files in `git status`; delete them once all is well.
-3. Open a new terminal. Same prompt, same aliases; tools now come from Nix
+3. Quit and uninstall Docker Desktop (and `colima`/`podman` if running):
+   OrbStack is the only Docker engine now, and on first launch it offers to
+   import Docker Desktop's images and containers.
+4. Open a new terminal. Same prompt, same aliases; tools now come from Nix
    (`which rg` → `/etc/profiles/per-user/…`).
-4. The old toolchain managers are no longer loaded and can go once you're
+5. The old toolchain managers are no longer loaded and can go once you're
    happy: `~/.nvm`, `~/.sdkman`, `~/.ghcup`, `~/.oh-my-zsh`. `~/.rustup` and
    `~/.cargo` stay: Nix's rustup uses them.
-5. Homebrew formulae that Nix now provides are still installed, but Nix's come
+6. Homebrew formulae that Nix now provides are still installed, but Nix's come
    first on PATH. `brew leaves` lists them. When ready, set
    `homebrew.onActivation.cleanup = "uninstall"` in `hosts/laptop.nix` and
    `hs switch` to remove everything not in the config. (If you run Postgres via

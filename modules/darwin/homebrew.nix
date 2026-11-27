@@ -34,6 +34,7 @@ in
       "claude-code"
       "ghostty"
       "google-chrome"
+      "orbstack" # the one Docker engine (+ Linux VMs); provides the docker CLI
       "stats"
       "visual-studio-code"
       "zed"

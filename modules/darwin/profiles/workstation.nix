@@ -8,8 +8,7 @@
       "sublime-text"
       "warp"
 
-      # dev tools
-      "docker-desktop"
+      # dev tools (Docker is OrbStack, on every Mac)
       "msty"
       "ollama-app"
       "wireshark-app"
