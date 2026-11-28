@@ -70,8 +70,10 @@ jobs:
           # Server profile: tailscaled daemon, ollama agent
           sudo launchctl print system/com.tailscale.tailscaled >/dev/null
           launchctl print "gui/$(id -u)/org.nixos.ollama" >/dev/null || launchctl list | grep -q org.nixos.ollama
-          # Dotfiles are live symlinks into the checkout
-          test "$(readlink ~/.config/btop/btop.conf)" = "$GITHUB_WORKSPACE/home/.config/btop/btop.conf"
+          # Dotfiles are live: the link chain (~ → home-manager generation →
+          # out-of-store link) ends at the checkout, not a read-only store copy
+          test "$(realpath ~/.config/btop/btop.conf)" = "$GITHUB_WORKSPACE/home/.config/btop/btop.conf"
+          test -w ~/.config/btop/btop.conf
           # zsh comes up clean with oh-my-zsh and the aliases
           zsh -ic 'alias gst && echo "$ZSH"' | grep -q oh-my-zsh
 
