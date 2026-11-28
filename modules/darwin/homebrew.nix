@@ -32,8 +32,8 @@ in
       "1password"
       "claude"
       "claude-code"
+      "firefox"
       "ghostty"
-      "google-chrome"
       "orbstack" # the one Docker engine (+ Linux VMs); provides the docker CLI
       "stats"
       "visual-studio-code"

@@ -37,10 +37,8 @@ in
   };
 
   config = lib.mkIf cfg.profiles.server.enable {
-    homebrew.casks = [
-      "lm-studio" # MLX models, fastest path on Apple silicon
-    ];
-
+    # One LLM runner: Ollama, as a headless service (below). It serves an API
+    # Open WebUI and anything else on the tailnet can use, and needs no GUI.
     environment.systemPackages = [ pkgs.ollama ];
 
     # Never sleep, but let the display turn off.

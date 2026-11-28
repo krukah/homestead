@@ -13,9 +13,8 @@
       "ollama-app"
       "wireshark-app"
 
-      # browsers
+      # browsers (Firefox is on every Mac)
       "arc"
-      "firefox"
 
       # ai
       "chatgpt"

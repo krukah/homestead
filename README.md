@@ -73,7 +73,8 @@ homestead/
 
 The `server` profile keeps it awake forever, restarts it after a power cut,
 turns on SSH and Screen Sharing, runs `tailscaled` as a boot-time daemon, and runs
-Ollama on the GPU as a launchd agent. OrbStack and LM Studio come from Homebrew.
+Ollama on the GPU as a launchd agent. OrbStack (on every Mac) runs containers,
+databases included: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=dev postgres`.
 
 Once, after bootstrap:
 

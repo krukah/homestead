@@ -47,11 +47,9 @@
     # containers: OrbStack (a cask) is the engine and ships the docker CLI
     lazydocker
 
-    # data
+    # data (databases themselves run as OrbStack containers, per project)
     dbmate
     kcat
-    mysql84
-    postgresql_17
     websocat
 
     # media & docs
