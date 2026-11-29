@@ -142,16 +142,19 @@
     },
     "sisyphus": {
       "inputs": {
+        "lint": [
+          "lint"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1795990390,
-        "narHash": "sha256-GsVjbla9J15mPQizIJSdbGdqBgpx1j6pEcqA3gf2JSM=",
+        "lastModified": 1795991366,
+        "narHash": "sha256-q8LWTGP4FLwsHZB+dbKtCFM/uulw7DysJK0S6KR3Yv0=",
         "owner": "krukah",
         "repo": "sisyphus",
-        "rev": "6bce90bd7f838395921ba0a62b8983bc66111608",
+        "rev": "f3962d9a521939f4f2dc3875115dbdc0e85ac072",
         "type": "github"
       },
       "original": {

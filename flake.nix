@@ -25,6 +25,7 @@
     sisyphus = {
       url = "github:krukah/sisyphus";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.lint.follows = "lint";
     };
 
     nix-index-database = {
