@@ -128,9 +128,8 @@ that's the trade-off for an unattended box).
 
 The mini runs [sisyphus](https://github.com/krukah/sisyphus), an around-the-clock
 coding loop over each listed repo's `TASKS.md`, with pi and the local
-`qwen3-coder:30b`. It lives in its own repo; homestead only imports its module
-(`modules/darwin/sisyphus.nix` fills in the user, the pinned Rust toolchain and
-checks the model is pulled) and sets `services.sisyphus` in `hosts/mini.nix`.
+`qwen3-coder:30b`. It lives in its own repo; every Mac imports its module (off
+by default) and `hosts/mini.nix` turns it on with `services.sisyphus`.
 `sisyphus status` shows where it is; its README has the rest.
 
 ## pi

@@ -1,5 +1,5 @@
 # The M5 Mac mini: always-on home server, local LLMs, containers.
-_: {
+{ config, lib, ... }: {
   # macOS short username (`id -un`). bootstrap.sh offers to fix this if it's wrong.
   homestead.user = "krukah";
 
@@ -55,6 +55,9 @@ _: {
   # ~/.local/state/sisyphus/FAILED.md; finished work on each checkout's `sisyphus` branch.
   services.sisyphus = {
     enable = true;
+    inherit (config.homestead) user;
+    # The sandbox gets the same default Rust as the Macs (modules/home/toolchains.nix).
+    rustVersion = lib.head config.home-manager.users.${config.homestead.user}.homestead.rust.toolchains;
     repos = [
       { path = "/Users/krukah/Code/noether-labs"; }
       {
