@@ -21,6 +21,13 @@
     pkgs.wget
     # keep-sorted end
 
+    # nix itself
+    # keep-sorted start
+    pkgs.nix-init # turn a URL into a derivation
+    pkgs.nix-tree # browse a closure: what's in it, and why
+    pkgs.nurl # print the fetcher call + hash for a URL
+    # keep-sorted end
+
     # build essentials
     # keep-sorted start
     pkgs.autoconf

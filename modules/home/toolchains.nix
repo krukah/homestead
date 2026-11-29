@@ -1,10 +1,18 @@
 # Language toolchains. Every one comes from Nix, so flake.lock pins all of
 # them the same way and `hs update` moves them together. Nothing here
-# downloads a compiler on its own (no rustup, elan or `uv python install`).
+# downloads a compiler on its own: no rustup, elan, opam switches, stack's
+# GHCs, Go's auto-toolchains or `uv python install`. Libraries still come
+# from each ecosystem's registry (crates.io, Hackage, npm, …), pinned by the
+# project's own lockfile.
 #
 # A project that needs a different version gets it from its own flake's dev
 # shell:  nix flake init -t github:krukah/templates#rust
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
   rustBin = inputs.rust-overlay.lib.mkRustBin { } pkgs;
   rust = rustBin.stable.latest.default.override {
@@ -84,15 +92,26 @@ in
     pkgs.scalafmt
     # keep-sorted end
 
-    # ocaml & rocq
+    # ocaml & rocq: one compiler and its tools, all from the same package set
+    # (ocaml-lsp must match the compiler). Libraries go in a project's flake.
     # keep-sorted start
-    pkgs.opam
+    pkgs.dune_3
+    pkgs.ocamlPackages.ocaml
+    pkgs.ocamlPackages.ocaml-lsp
+    pkgs.ocamlPackages.ocamlformat
+    pkgs.ocamlPackages.utop
     pkgs.rocq-core
     # keep-sorted end
 
     # ethereum
     pkgs.foundry
   ];
+
+  # stack uses Nix's GHC and never installs its own.
+  home.file.".stack/config.yaml".text = lib.generators.toYAML { } {
+    system-ghc = true;
+    install-ghc = false;
+  };
 
   programs.java = {
     enable = true;
@@ -103,6 +122,8 @@ in
     # Use the Nix interpreter above (or a dev shell's) instead of letting uv
     # download its own builds; projects that need another Python declare it.
     UV_PYTHON_DOWNLOADS = "never";
+    # Go 1.21+ downloads whatever toolchain a go.mod asks for; use Nix's.
+    GOTOOLCHAIN = "local";
     # rust-analyzer and friends find the standard library sources here.
     RUST_SRC_PATH = "${rust}/lib/rustlib/src/rust/library";
   };
