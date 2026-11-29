@@ -51,7 +51,10 @@ Flakes only see files git knows about: `git add` new files before `hs switch`.
 
 The rule: install things by editing the repo, never with `brew install`,
 `cargo install`, `npm -g`, `uv tool`, `curl | sh` or the App Store. (VS Code
-extensions are the exception: Settings Sync owns them.) `hs drift` catches
+extensions are the exception: Settings Sync owns them.) Those installers'
+directories (`~/.cargo/bin`, `~/.local/bin`, `~/go/bin`) aren't on PATH, so
+whatever lands there doesn't run; `, <tool>` runs anything in nixpkgs once
+without installing it. `hs drift` catches
 anything that slipped past the rule: stray formulae, casks, App Store apps,
 hand-installed binaries, leftover toolchain managers, casks behind the lock,
 undeclared or re-pushed Ollama models, unmanaged launch agents, uncommitted config. It also runs every Monday
@@ -59,10 +62,11 @@ at 09:00 and posts a notification if it finds anything.
 
 Everything is pinned by `flake.lock`, the same way: nixpkgs, the Rust
 toolchains (via rust-overlay: latest stable, plus nightly behind `nightly
-cargo …`), Lean, Python, and Homebrew's own formula and cask definitions
+cargo …`), GHC, OCaml, Go, Zig, Node, Lean, Python, the JDK, and Homebrew's own formula and cask definitions
 (`homebrew-core`, `homebrew-cask`), so a cask installs the version the lock
 says, not whatever Homebrew serves today. Nothing downloads a compiler on its
-own (no rustup, elan or `uv python install`); a project that needs another
+own: no rustup, elan, opam switches, stack-installed GHCs, Go
+auto-toolchains (`GOTOOLCHAIN=local`) or `uv python install`. A project that needs another
 version declares it in its own flake. What a lock can't hold is pinned by
 digest instead: the Open WebUI image in `server/compose.yaml`, and each Ollama
 model's ID in `hosts/mini.nix`. The exceptions are App Store apps and casks

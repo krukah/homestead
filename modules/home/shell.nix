@@ -49,9 +49,6 @@
         path=(/etc/profiles/per-user/$USER/bin /run/current-system/sw/bin ''${path:#/etc/profiles/per-user/$USER/bin})
       fi
 
-      # opam (OCaml), once `opam init` has run.
-      [[ -r "$HOME/.opam/opam-init/init.zsh" ]] && source "$HOME/.opam/opam-init/init.zsh" >/dev/null 2>&1
-
       # AWS prompt: show the active profile, green if the session looks live.
       aws_prompt_info() {
         if [ -n "$AWS_PROFILE" ]; then
@@ -74,13 +71,9 @@
     '';
   };
 
-  # Things installed outside Nix on purpose: `cargo install`, `uv tool`,
-  # foundryup. `hs drift` lists whatever lands in them.
-  home.sessionPath = [
-    "${config.home.homeDirectory}/.local/bin"
-    "${config.home.homeDirectory}/.cargo/bin"
-    "${config.home.homeDirectory}/.foundry/bin"
-  ];
+  # No ~/.local/bin, ~/.cargo/bin or ~/go/bin on PATH: a `cargo install`,
+  # `uv tool install` or `go install` lands where nothing runs it, and
+  # `hs drift` lists it. Declare the package instead, or `, <tool>` it once.
 
   home.sessionVariables = {
     EDITOR = "nvim";

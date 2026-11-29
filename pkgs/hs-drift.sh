@@ -120,8 +120,12 @@ report "binaries installed outside Nix" \
   "${extra%$'\n'}"
 
 extra=""
-for dir in .rustup .elan .nvm .sdkman .ghcup .pyenv .rbenv .asdf .volta .oh-my-zsh .bun .deno .local/share/uv/python; do
+for dir in .rustup .elan .opam .stack/programs .foundry .nvm .sdkman .ghcup .pyenv .rbenv .asdf .volta .oh-my-zsh .bun .deno .local/share/uv/python; do
   [[ -e "$HOME/$dir" ]] && extra+="$HOME/$dir"$'\n'
+done
+# Go toolchains fetched for a go.mod (GOTOOLCHAIN=local stops new ones).
+for dir in "$gopath"/pkg/mod/golang.org/toolchain@*; do
+  [[ -e "$dir" ]] && extra+="$dir"$'\n'
 done
 report "old toolchain managers homestead replaced" \
   "delete them once nothing needs them" "${extra%$'\n'}"
