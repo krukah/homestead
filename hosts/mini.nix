@@ -7,15 +7,29 @@
   homestead.profiles.server.enable = true;
 
   # Pulled automatically after `hs switch`; see what's there with `ollama list`.
-  # Each fits on the GPU alone with room for context; ~78 GB on disk in all.
-  # Inkling doesn't fit: even Inkling 2 Small's smallest quant is ~75 GB.
+  # Each fits on the GPU alone with room for context; ~180 GB on disk in all.
+  # Too big for 64 GB: Inkling (smallest quant ~75 GB), GLM-4.6/4.7/5 and
+  # GLM-4.5-Air, gpt-oss:120b (65 GB), Llama 4 Scout (67 GB).
   homestead.server.ollamaModels = [
-    "qwen3:8b" # 5 GB: fast everyday chat
-    "gpt-oss:20b" # 14 GB: OpenAI's open-weight reasoning model, quick (MoE)
-    "qwen3-coder:30b" # 19 GB: coding and agents, quick (MoE, 3B active)
-    "qwen3.8:27b" # 18 GB: newest Qwen generalist; reads images
-    "gemma3:27b" # 17 GB: Google's generalist; reads images
-    "qwen3-embedding" # 5 GB: embeddings for Open WebUI document search
+    # generalists
+    "qwen3:8b" # 5 GB, Alibaba: fast everyday chat
+    "qwen3.8:27b" # 18 GB, Alibaba: newest Qwen; reads images
+    "gemma3:27b" # 17 GB, Google: reads images
+    "mistral-small3.2:24b" # 15 GB, Mistral: reads images
+    "glm-4.7-flash" # 19 GB, Zhipu: quick (MoE, 3B active)
+    "nemotron-3-nano:30b" # 24 GB, NVIDIA: quick (MoE, 3B active), long context
+
+    # reasoning
+    "gpt-oss:20b" # 14 GB, OpenAI: quick (MoE)
+    "phi4-reasoning:14b" # 11 GB, Microsoft: math and logic
+    "olmo-3:32b-think" # 20 GB, Ai2: fully open (weights, data and training code)
+
+    # coding
+    "qwen3-coder:30b" # 19 GB, Alibaba: coding and agents, quick (MoE, 3B active)
+    "devstral-small-2:24b" # 15 GB, Mistral: agentic coding
+
+    # embeddings, for Open WebUI document search
+    "qwen3-embedding" # 5 GB
   ];
 
   # 52 GB of the 64 for the GPU (Apple's default is 48 GB), so a chat model and
