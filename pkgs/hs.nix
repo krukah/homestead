@@ -35,8 +35,6 @@ writeShellApplication {
                          run the containers in server/compose.yaml (needs OrbStack)
       hs status          show host, repo and current generation
       hs drift           list everything installed here that the config doesn't declare
-      hs sisyphus status|retry <id>
-                         the mini's overnight coding loop (modules/darwin/sisyphus.nix)
 
     Extra arguments after the subcommand go to nh / nix.
     EOF
@@ -106,13 +104,6 @@ writeShellApplication {
         ;;
       drift)
         exec ${lib.getExe drift} "$@"
-        ;;
-      sisyphus)
-        if ! command -v sisyphus >/dev/null; then
-          echo "hs: sisyphus isn't enabled on this Mac (homestead.sisyphus.enable)" >&2
-          exit 1
-        fi
-        exec sisyphus "$@"
         ;;
       help | -h | --help)
         usage

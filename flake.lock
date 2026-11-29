@@ -53,9 +53,9 @@
       },
       "original": {
         "owner": "nix-darwin",
+        "ref": "master",
         "repo": "nix-darwin",
-        "type": "github",
-        "ref": "master"
+        "type": "github"
       }
     },
     "nix-homebrew": {
@@ -115,7 +115,28 @@
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "sisyphus": "sisyphus"
+      }
+    },
+    "sisyphus": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795990390,
+        "narHash": "sha256-GsVjbla9J15mPQizIJSdbGdqBgpx1j6pEcqA3gf2JSM=",
+        "owner": "krukah",
+        "repo": "sisyphus",
+        "rev": "6bce90bd7f838395921ba0a62b8983bc66111608",
+        "type": "github"
+      },
+      "original": {
+        "owner": "krukah",
+        "repo": "sisyphus",
+        "type": "github"
       }
     }
   },

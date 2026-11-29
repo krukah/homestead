@@ -21,6 +21,12 @@
 
     # Prebuilt nix-index database: `, cowsay` runs anything in nixpkgs without
     # installing it, and unknown commands suggest the package that provides them.
+    # The around-the-clock coding loop the mini runs (services.sisyphus).
+    sisyphus = {
+      url = "github:krukah/sisyphus";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -67,7 +73,6 @@
 
       packages = forAllSystems (pkgs: {
         hs = pkgs.callPackage ./pkgs/hs.nix { };
-        sisyphus = pkgs.callPackage ./pkgs/sisyphus.nix { };
       });
 
       # Tools for hacking on this repo: `nix develop`, or just cd in with direnv.
