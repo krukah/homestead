@@ -150,11 +150,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795991366,
-        "narHash": "sha256-q8LWTGP4FLwsHZB+dbKtCFM/uulw7DysJK0S6KR3Yv0=",
+        "lastModified": 1795992985,
+        "narHash": "sha256-rFXDg3h3zZ0Fx0AYQseYd3EEf1kTJqLjhAidt2sEg+A=",
         "owner": "krukah",
         "repo": "sisyphus",
-        "rev": "f3962d9a521939f4f2dc3875115dbdc0e85ac072",
+        "rev": "6f450f6a7a885c8bf2ef21f67f6e05bdf0c21eb6",
         "type": "github"
       },
       "original": {
