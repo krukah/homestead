@@ -67,9 +67,17 @@ fi
 
 # Apps in /Applications that no cask or the App Store put there.
 if have brew; then
-  cask_apps="$(brew info --cask --json=v2 --installed 2>/dev/null |
-    jq -r '.casks[].artifacts[] | objects | .app // empty | .[] | if type == "object" then .target else . end' |
+  casks="$(brew info --cask --json=v2 --installed 2>/dev/null || true)"
+  cask_apps="$(jq -r '.casks[].artifacts[] | objects | .app // empty | .[] | if type == "object" then .target else . end' <<<"$casks" |
     sed 's#.*/##' || true)"
+  # Casks that run a .pkg installer (tailscale-app) list no `app`; the apps
+  # are in that installer's receipt, named by the cask's uninstall `pkgutil`.
+  # Receipt paths are relative to its install location, e.g. "Applications".
+  for id in $(jq -r '.casks[].artifacts[] | objects | .uninstall // empty | .[] | objects | .pkgutil // empty | if type == "array" then .[] else . end' <<<"$casks" 2>/dev/null); do
+    loc="$(pkgutil --pkg-info "$id" 2>/dev/null | sed -n 's#^location: /*##p')"
+    cask_apps+=$'\n'"$(pkgutil --only-dirs --files "$id" 2>/dev/null |
+      sed 's#^#'"${loc:+$loc/}"'#' | sed -n 's#^Applications/\([^/]*\.app\)$#\1#p')"
+  done
   extra=""
   for app in /Applications/*.app; do
     [[ -e "$app" ]] || continue

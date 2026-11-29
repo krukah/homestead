@@ -68,6 +68,15 @@ _: {
   # `brew install`-ing something by hand is undone on the next `hs switch`.
   homebrew.onActivation.cleanup = "uninstall";
 
+  # Apple's apps that came with the Mac, declared so `hs drift` stays quiet.
+  homebrew.masApps = {
+    GarageBand = 682658836;
+    iMovie = 408981434;
+    Keynote = 361285480;
+    Numbers = 361304891;
+    Pages = 361309726;
+  };
+
   networking = {
     hostName = "mini";
     localHostName = "mini";
