@@ -21,8 +21,21 @@
 
     # Prebuilt nix-index database: `, cowsay` runs anything in nixpkgs without
     # installing it, and unknown commands suggest the package that provides them.
+    # The around-the-clock coding loop the mini runs (services.sisyphus).
+    sisyphus = {
+      url = "github:krukah/sisyphus";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.lint.follows = "lint";
+    };
+
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # `nix fmt` and the format/lint check: one way to write each thing.
+    lint = {
+      url = "github:krukah/lint";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -32,6 +45,13 @@
     let
       inherit (nixpkgs) lib;
       homestead = import ./lib { inherit inputs; };
+      # home/ is other tools' config files, not ours to restyle.
+      treefmt =
+        pkgs:
+        inputs.lint.lib.treefmt {
+          inherit pkgs;
+          excludes = [ "home/**" ];
+        };
 
       # Darwin is the real target. The Linux systems exist so the helper
       # package, dev shell and templates can be built and tested anywhere.
@@ -67,7 +87,6 @@
 
       packages = forAllSystems (pkgs: {
         hs = pkgs.callPackage ./pkgs/hs.nix { };
-        sisyphus = pkgs.callPackage ./pkgs/sisyphus.nix { };
       });
 
       # Tools for hacking on this repo: `nix develop`, or just cd in with direnv.
@@ -75,20 +94,23 @@
         default = pkgs.mkShellNoCC {
           packages = [
             pkgs.nixd
-            (pkgs.callPackage ./lint { })
+            (treefmt pkgs)
           ];
         };
       });
 
-      # `nix fmt`: format, then lint (lint/default.nix).
-      formatter = forAllSystems (pkgs: pkgs.callPackage ./lint { });
+      # `nix fmt`: format, then lint (github:krukah/lint).
+      formatter = forAllSystems treefmt;
 
       checks =
         lib.recursiveUpdate
           (forAllSystems (pkgs: {
             # The tree is already exactly what `nix fmt` would make it, lints included.
-            fmt = (pkgs.callPackage ./lint { }).check self;
-            lockfile = pkgs.callPackage ./lint/lockfile.nix { } ./flake.lock;
+            fmt = (treefmt pkgs).check self;
+            lockfile = inputs.lint.lib.lockfile {
+              inherit pkgs;
+              lockfile = ./flake.lock;
+            };
           }))
           {
             # On a Mac, also build every machine's full system closure.

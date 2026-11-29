@@ -27,8 +27,6 @@ home/.ssh/config
 # pi: API keys and OAuth tokens from `/login`.
 home/.pi/agent/auth.json
 
-# Cargo build output for pkgs/sisyphus.
-pkgs/sisyphus/target/
 
 # nix build output links.
 result*

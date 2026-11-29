@@ -1,5 +1,5 @@
 # The M5 Mac mini: always-on home server, local LLMs, containers.
-_: {
+{ config, lib, ... }: {
   # macOS short username (`id -un`). bootstrap.sh offers to fix this if it's wrong.
   homestead.user = "krukah";
 
@@ -50,11 +50,14 @@ _: {
   # the embedding model can be loaded together; leaves 12 GB for macOS + OrbStack.
   homestead.server.gpuMemoryLimitMB = 53248;
 
-  # The overnight coding loop (modules/darwin/sisyphus.nix): works through each
+  # The overnight coding loop (github:krukah/sisyphus): works through each
   # repo's TASKS.md around the clock. `sisyphus status`; failures in
   # ~/.local/state/sisyphus/FAILED.md; finished work on each checkout's `sisyphus` branch.
-  homestead.sisyphus = {
+  services.sisyphus = {
     enable = true;
+    inherit (config.homestead) user;
+    # The sandbox gets the same default Rust as the Macs (modules/home/toolchains.nix).
+    rustVersion = lib.head config.home-manager.users.${config.homestead.user}.homestead.rust.toolchains;
     repos = [
       { path = "/Users/krukah/Code/noether-labs"; }
       {
