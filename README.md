@@ -92,29 +92,27 @@ databases included: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=dev postgre
 Once, after bootstrap:
 
 ```bash
-sudo tailscale up
+sudo tailscale up --operator=$USER
 ```
 
 Models are declared in `hosts/mini.nix` (`homestead.server.ollamaModels`) and
 pulled in the background after `hs switch`; progress in
 `~/Library/Logs/ollama-models.log`.
 
-Open OrbStack once so its engine is running, then:
+Open OrbStack once so its engine is running (after that it starts at login),
+then:
 
 ```bash
 hs server up
 ```
 
-Open WebUI is now at http://localhost:3000. To reach it (and the Ollama API)
-from anywhere on your tailnet over HTTPS:
+Open WebUI is now at http://localhost:3000. Once Serve is enabled for your
+tailnet (Tailscale prints the link the first time), `hs switch` also shares it
+from anywhere on the tailnet over HTTPS:
 
-```bash
-tailscale serve --bg --https=443 http://127.0.0.1:3000
-```
-
-```bash
-tailscale serve --bg --https=11434 http://127.0.0.1:11434
-```
+- Open WebUI: `https://mini.<tailnet>.ts.net`
+- Ollama API: `https://mini.<tailnet>.ts.net:11434`, through a small Caddy
+  proxy, because Ollama only answers requests addressed to localhost.
 
 Knobs in `hosts/mini.nix`:
 

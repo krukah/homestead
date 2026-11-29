@@ -9,6 +9,24 @@
 let
   cfg = config.homestead;
   server = cfg.server;
+  tailscale = "${config.services.tailscale.package}/bin/tailscale";
+
+  # Ollama only answers requests addressed to localhost while it listens on
+  # localhost, so Tailscale Serve can't hand it a request for
+  # mini.<tailnet>.ts.net directly. This readdresses them.
+  ollamaProxy = pkgs.writeText "Caddyfile" ''
+    {
+      admin off
+      auto_https off
+    }
+    http://:11435 {
+      bind 127.0.0.1
+      reverse_proxy 127.0.0.1:11434 {
+        header_up Host localhost:11434
+        flush_interval -1
+      }
+    }
+  '';
 
   # Pulls every declared model that's missing, once Ollama is answering.
   # Add-only: `hs drift` lists models that aren't declared (`ollama rm` them).
@@ -86,8 +104,8 @@ in
     services.tailscale.enable = true;
 
     # Ollama on the GPU (Metal), as a user agent so it can reach the GPU.
-    # Listens on localhost only; share it over Tailscale with
-    #   tailscale serve --bg --https=11434 http://127.0.0.1:11434
+    # Listens on localhost only; Tailscale Serve shares it on the tailnet at
+    # https://<host>.<tailnet>.ts.net:11434 (below).
     launchd.user.agents.ollama.serviceConfig = {
       ProgramArguments = [
         "${pkgs.ollama}/bin/ollama"
@@ -130,6 +148,21 @@ in
       };
     };
 
+    launchd.user.agents.ollama-proxy.serviceConfig = {
+      ProgramArguments = [
+        "${pkgs.caddy}/bin/caddy"
+        "run"
+        "--adapter"
+        "caddyfile"
+        "--config"
+        "${ollamaProxy}"
+      ];
+      RunAtLoad = true;
+      KeepAlive = true;
+      StandardOutPath = "${cfg.home}/Library/Logs/ollama-proxy.log";
+      StandardErrorPath = "${cfg.home}/Library/Logs/ollama-proxy.log";
+    };
+
     nix.linux-builder.enable = server.linuxBuilder.enable;
 
     # Screen Sharing, so a monitor is never needed. Same mechanism as the
@@ -139,6 +172,20 @@ in
         echo "enabling Screen Sharing..." >&2
         launchctl enable system/com.apple.screensharing || true
         launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.screensharing.plist 2>/dev/null || true
+      fi
+
+      # Open WebUI and the Ollama API on the tailnet, over HTTPS (tailnet only).
+      # Needs `sudo tailscale up` once, and Serve enabled for the tailnet.
+      if ${tailscale} status >/dev/null 2>&1; then
+        ${tailscale} serve --bg --https=443 http://127.0.0.1:3000 >/dev/null || echo "tailscale serve failed for Open WebUI" >&2
+        ${tailscale} serve --bg --https=11434 http://127.0.0.1:11435 >/dev/null || echo "tailscale serve failed for Ollama" >&2
+      else
+        echo "tailscale is logged out: run \`sudo tailscale up --operator=${cfg.user}\`, then hs switch" >&2
+      fi
+
+      # OrbStack (and so Open WebUI) comes back after a reboot.
+      if [ -x /opt/homebrew/bin/orb ]; then
+        sudo -u ${cfg.user} /opt/homebrew/bin/orb config set app.start_at_login true >/dev/null 2>&1 || true
       fi
     '';
   };
