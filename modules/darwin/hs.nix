@@ -10,6 +10,13 @@ let
   cfg = config.homestead;
   hm = config.home-manager.users.${cfg.user};
   hs = pkgs.callPackage ../../pkgs/hs.nix { };
+
+  # Named script for the weekly check: System Settings → Login Items lists
+  # background jobs by the file name of the program they start.
+  drift = pkgs.writeShellScriptBin "homestead-drift" ''
+    ${hs}/bin/hs drift > "$HOME/Library/Logs/homestead-drift.log" 2>&1 \
+      || /usr/bin/osascript -e 'display notification "Things are installed that the config doesn'"'"'t declare. Run: hs drift" with title "homestead"'
+  '';
 in
 {
   environment.systemPackages = [
@@ -36,14 +43,7 @@ in
   # Weekly drift check, Monday 09:00: a notification if anything turned up.
   # Full report: ~/Library/Logs/homestead-drift.log
   launchd.user.agents.homestead-drift.serviceConfig = {
-    ProgramArguments = [
-      "/bin/sh"
-      "-c"
-      ''
-        ${hs}/bin/hs drift > "$HOME/Library/Logs/homestead-drift.log" 2>&1 \
-          || /usr/bin/osascript -e 'display notification "Things are installed that the config doesn'"'"'t declare. Run: hs drift" with title "homestead"'
-      ''
-    ];
+    ProgramArguments = [ "${drift}/bin/homestead-drift" ];
     EnvironmentVariables.PATH = lib.concatStringsSep ":" [
       "/etc/profiles/per-user/${cfg.user}/bin"
       "/run/current-system/sw/bin"

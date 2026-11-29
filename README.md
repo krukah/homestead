@@ -85,15 +85,11 @@ homestead/
 ## The mini
 
 The `server` profile keeps it awake forever, restarts it after a power cut,
-turns on SSH and Screen Sharing, runs `tailscaled` as a boot-time daemon, and runs
-Ollama on the GPU as a launchd agent. OrbStack (on every Mac) runs containers,
+turns on SSH and Screen Sharing, and runs Ollama on the GPU as a launchd agent. OrbStack (on every Mac) runs containers,
 databases included: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=dev postgres`.
 
-Once, after bootstrap:
-
-```bash
-sudo tailscale up --operator=$USER
-```
+Once, after bootstrap: open the Tailscale app (menu bar), approve its system
+extension when macOS asks, and sign in. It starts at login from then on.
 
 Models are declared in `hosts/mini.nix` (`homestead.server.ollamaModels`) and
 pulled in the background after `hs switch`; progress in
@@ -127,6 +123,16 @@ Knobs in `hosts/mini.nix`:
 For Ollama to come back after a power cut, someone has to be logged in:
 System Settings → Users & Groups → Automatically log in (requires FileVault off;
 that's the trade-off for an unattended box).
+
+## pi
+
+[pi](https://pi.dev), the coding-agent harness, is on every Mac, already
+pointed at the mini's Ollama: every chat model in `homestead.server.ollamaModels`
+shows up as `ollama/<model>` (localhost on the mini, the tailnet elsewhere). It
+starts on `qwen3-coder:30b`; change that in `home/.pi/agent/settings.json`, or
+pick per run with `pi --model ollama/gpt-oss:20b`. For hosted models, `/login`
+inside pi; the credentials stay in `~/.pi/agent/auth.json`, out of the repo.
+Update pi with `hs update`, not `pi update self`.
 
 ## Moving the existing laptop over
 

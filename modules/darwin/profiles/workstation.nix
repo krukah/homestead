@@ -36,7 +36,6 @@
       "kap"
       "notion"
       "spotify"
-      "tailscale-app"
     ];
 
     # Needs an Apple ID signed into the App Store, and the app already "purchased".

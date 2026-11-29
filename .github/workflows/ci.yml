@@ -67,9 +67,12 @@ jobs:
           test "$(defaults read com.apple.finder ShowPathbar)" = 1
           test "$(defaults read NSGlobalDomain KeyRepeat)" = 2
           grep -q pam_tid.so /etc/pam.d/sudo_local
-          # Server profile: tailscaled daemon, ollama agent
-          sudo launchctl print system/com.tailscale.tailscaled >/dev/null
-          launchctl print "gui/$(id -u)/org.nixos.ollama" >/dev/null || launchctl list | grep -q org.nixos.ollama
+          # Server profile: ollama agent and its tailnet proxy, and the drift
+          # manifest. (Tailscale is the app, a cask the ci host leaves out.)
+          for agent in ollama ollama-proxy; do
+            launchctl print "gui/$(id -u)/org.nixos.$agent" >/dev/null || launchctl list | grep -q "org.nixos.$agent"
+          done
+          jq -e '.casks | length > 0' /etc/homestead/manifest.json >/dev/null
           # Dotfiles are live: the link chain (~ → home-manager generation →
           # out-of-store link) ends at the checkout, not a read-only store copy
           test "$(realpath ~/.config/btop/btop.conf)" = "$GITHUB_WORKSPACE/home/.config/btop/btop.conf"

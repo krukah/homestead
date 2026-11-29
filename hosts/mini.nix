@@ -7,7 +7,7 @@
   homestead.profiles.server.enable = true;
 
   # Pulled automatically after `hs switch`; see what's there with `ollama list`.
-  # Each fits on the GPU alone with room for context; ~250 GB on disk in all.
+  # Each fits on the GPU alone with room for context; ~315 GB on disk in all.
   # Too big for 64 GB: Inkling (smallest quant ~75 GB), GLM-4.6/4.7/5 and
   # GLM-4.5-Air, Llama 4 Scout (67 GB). Needs MLX, which
   # nixpkgs' Ollama is built without: qwen3.8, and the default tags of some others
@@ -34,6 +34,14 @@
     # load (~20 s) and squeezes everything else while loaded; unload with
     # `ollama stop gpt-oss:120b`.
     "gpt-oss:120b" # 65 GB, OpenAI
+
+    # abliterated: community versions (huihui_ai) with the refusal behaviour
+    # removed. Expect slightly weaker reasoning and confident making things up
+    # where the originals would decline.
+    "huihui_ai/mistral-small-abliterated:24b" # 14 GB
+    "huihui_ai/gpt-oss-abliterated:20b" # 14 GB
+    "huihui_ai/qwen3-abliterated:30b" # 19 GB, quick (MoE)
+    "huihui_ai/glm-4.7-flash-abliterated" # 19 GB, quick (MoE)
 
     # embeddings, for Open WebUI document search
     "qwen3-embedding" # 5 GB

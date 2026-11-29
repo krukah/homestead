@@ -23,3 +23,6 @@ home/.config/uv/uv-receipt.json
 # real account IDs / server addresses back into the public repo.
 home/.aws/config
 home/.ssh/config
+
+# pi: API keys and OAuth tokens from `/login`.
+home/.pi/agent/auth.json

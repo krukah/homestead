@@ -9,7 +9,8 @@
 let
   cfg = config.homestead;
   server = cfg.server;
-  tailscale = "${config.services.tailscale.package}/bin/tailscale";
+  # The standalone Tailscale app (a cask on every Mac) and its CLI.
+  tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
 
   # Ollama only answers requests addressed to localhost while it listens on
   # localhost, so Tailscale Serve can't hand it a request for
@@ -30,7 +31,11 @@ let
 
   # Pulls every declared model that's missing, once Ollama is answering.
   # Add-only: `hs drift` lists models that aren't declared (`ollama rm` them).
-  pullModels = pkgs.writeShellScript "ollama-pull-models" ''
+  # System Settings → Login Items lists background jobs by the file name of the
+  # program they start, so each job here starts a script with a readable name.
+  named = name: text: "${pkgs.writeShellScriptBin name text}/bin/${name}";
+
+  pullModels = named "ollama-pull-models" ''
     ollama=${pkgs.ollama}/bin/ollama
     for _ in $(seq 60); do
       $ollama list >/dev/null 2>&1 && break
@@ -99,9 +104,10 @@ in
     services.openssh.enable = true;
     users.users.${cfg.user}.openssh.authorizedKeys.keys = server.sshKeys;
 
-    # The open-source tailscaled, as a system daemon: up at boot before anyone
-    # logs in, which the GUI app can't do. Run `sudo tailscale up` once.
-    services.tailscale.enable = true;
+    # Tailscale is the standalone menu-bar app, not the open-source tailscaled:
+    # it only connects once someone is logged in, but with FileVault on the
+    # Mac can't boot past the unlock screen unattended anyway, and unlocking
+    # logs you in. Open the app once and sign in; it starts at login after that.
 
     # Ollama on the GPU (Metal), as a user agent so it can reach the GPU.
     # Listens on localhost only; Tailscale Serve shares it on the tailnet at
@@ -141,8 +147,7 @@ in
     launchd.daemons.gpu-memory-limit = lib.mkIf (server.gpuMemoryLimitMB != null) {
       serviceConfig = {
         ProgramArguments = [
-          "/usr/sbin/sysctl"
-          "iogpu.wired_limit_mb=${toString server.gpuMemoryLimitMB}"
+          (named "gpu-memory-limit" "exec /usr/sbin/sysctl iogpu.wired_limit_mb=${toString server.gpuMemoryLimitMB}")
         ];
         RunAtLoad = true;
       };
@@ -150,12 +155,7 @@ in
 
     launchd.user.agents.ollama-proxy.serviceConfig = {
       ProgramArguments = [
-        "${pkgs.caddy}/bin/caddy"
-        "run"
-        "--adapter"
-        "caddyfile"
-        "--config"
-        "${ollamaProxy}"
+        (named "ollama-proxy" "exec ${pkgs.caddy}/bin/caddy run --adapter caddyfile --config ${ollamaProxy}")
       ];
       RunAtLoad = true;
       KeepAlive = true;
@@ -175,12 +175,13 @@ in
       fi
 
       # Open WebUI and the Ollama API on the tailnet, over HTTPS (tailnet only).
-      # Needs `sudo tailscale up` once, and Serve enabled for the tailnet.
-      if ${tailscale} status >/dev/null 2>&1; then
-        ${tailscale} serve --bg --https=443 http://127.0.0.1:3000 >/dev/null || echo "tailscale serve failed for Open WebUI" >&2
-        ${tailscale} serve --bg --https=11434 http://127.0.0.1:11435 >/dev/null || echo "tailscale serve failed for Ollama" >&2
+      # Needs the app signed in once, and Serve enabled for the tailnet.
+      ts() { sudo -u ${cfg.user} ${tailscale} "$@"; }
+      if [ -x ${tailscale} ] && ts status >/dev/null 2>&1; then
+        ts serve --bg --https=443 http://127.0.0.1:3000 >/dev/null || echo "tailscale serve failed for Open WebUI" >&2
+        ts serve --bg --https=11434 http://127.0.0.1:11435 >/dev/null || echo "tailscale serve failed for Ollama" >&2
       else
-        echo "tailscale is logged out: run \`sudo tailscale up --operator=${cfg.user}\`, then hs switch" >&2
+        echo "Tailscale isn't signed in: open the Tailscale app and sign in, then hs switch" >&2
       fi
 
       # OrbStack (and so Open WebUI) comes back after a reboot.
