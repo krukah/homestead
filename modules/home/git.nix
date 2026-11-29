@@ -31,10 +31,12 @@
     };
   };
 
-  home.packages = with pkgs; [
-    gh
-    git-filter-repo
-    lazygit
+  home.packages = [
+    # keep-sorted start
+    pkgs.gh
+    pkgs.git-filter-repo
+    pkgs.lazygit
+    # keep-sorted end
   ];
 
   # `git config --global` writes to ~/.gitconfig only if that file exists;

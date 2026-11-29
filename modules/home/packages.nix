@@ -1,67 +1,78 @@
 # Command-line tools, formerly the `brew` lines of the Brewfile. Libraries that
 # were only there as dependencies (folly, fizz, wangle, fbthrift, fb303,
 # edencommon, mvfst, librdkafka) are gone: Nix tracks dependencies itself.
-{ lib, pkgs, ... }:
-{
-  home.packages = with pkgs; [
+{ lib, pkgs, ... }: {
+  home.packages = [
     # shell & files
-    bat
-    btop
-    coreutils
-    eza
-    fd
-    gawk
-    gnused
-    htop
-    jq
-    neovim
-    ripgrep
-    tree
-    watch
-    wget
+    # keep-sorted start
+    pkgs.bat
+    pkgs.btop
+    pkgs.coreutils
+    pkgs.eza
+    pkgs.fd
+    pkgs.gawk
+    pkgs.gnused
+    pkgs.htop
+    pkgs.jq
+    pkgs.neovim
+    pkgs.ripgrep
+    pkgs.tree
+    pkgs.watch
+    pkgs.wget
+    # keep-sorted end
 
     # build essentials
-    autoconf
-    automake
-    bashInteractive # macOS ships bash 3.2
-    binutils
-    cmake
-    libtool
-    ninja
-    pkgconf
-    shellcheck
-    shfmt
-    watchman
+    # keep-sorted start
+    pkgs.autoconf
+    pkgs.automake
+    pkgs.bashInteractive # macOS ships bash 3.2
+    pkgs.binutils
+    pkgs.cmake
+    pkgs.libtool
+    pkgs.ninja
+    pkgs.pkgconf
+    pkgs.shellcheck
+    pkgs.shfmt
+    pkgs.watchman
+    # keep-sorted end
 
     # cloud & infra
-    auth0-cli
-    awscli2
-    awscurl
-    flyctl
-    google-cloud-sdk
-    infisical
-    pulumi
-    ssm-session-manager-plugin
-    terraform
+    # keep-sorted start
+    pkgs.auth0-cli
+    pkgs.awscli2
+    pkgs.awscurl
+    pkgs.flyctl
+    pkgs.google-cloud-sdk
+    pkgs.infisical
+    pkgs.pulumi
+    pkgs.ssm-session-manager-plugin
+    pkgs.terraform
+    # keep-sorted end
 
     # containers: OrbStack (a cask) is the engine and ships the docker CLI
-    lazydocker
+    pkgs.lazydocker
 
     # data (databases themselves run as OrbStack containers, per project)
-    dbmate
-    kcat
-    websocat
+    # keep-sorted start
+    pkgs.dbmate
+    pkgs.kcat
+    pkgs.websocat
+    # keep-sorted end
 
     # media & docs
-    imagemagick
-    poppler-utils
+    # keep-sorted start
+    pkgs.imagemagick
+    pkgs.poppler-utils
+    # keep-sorted end
 
     # security
-    gnupg
+    pkgs.gnupg
 
     # macOS
-    cocoapods
-    mas # Mac App Store CLI
+    # keep-sorted start
+    pkgs.cocoapods
+    pkgs.mas # Mac App Store CLI
+    # keep-sorted end
   ];
 
   # Point native builds at libpq (psycopg, diesel, pq-sys, …) — the old

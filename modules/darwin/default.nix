@@ -1,6 +1,5 @@
 # Everything every Mac gets. Hosts pick a profile and set their username.
-{ config, lib, ... }:
-{
+{ config, lib, ... }: {
   imports = [
     ./nix.nix
     ./system.nix

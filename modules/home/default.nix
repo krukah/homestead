@@ -1,6 +1,5 @@
 # The user's environment: shell, git, CLI tools, toolchains, dotfiles.
-{ inputs, ... }:
-{
+{ inputs, ... }: {
   imports = [
     inputs.nix-index-database.homeModules.nix-index
     ./shell.nix

@@ -14,7 +14,7 @@ let
   # Named script for the weekly check: System Settings → Login Items lists
   # background jobs by the file name of the program they start.
   drift = pkgs.writeShellScriptBin "homestead-drift" ''
-    ${hs}/bin/hs drift > "$HOME/Library/Logs/homestead-drift.log" 2>&1 \
+    ${lib.getExe hs} drift > "$HOME/Library/Logs/homestead-drift.log" 2>&1 \
       || /usr/bin/osascript -e 'display notification "Things are installed that the config doesn'"'"'t declare. Run: hs drift" with title "homestead"'
   '';
 in
@@ -29,7 +29,7 @@ in
 
   # Everything installed outside the Nix store that the config asks for.
   # `hs drift` compares this against what's actually on the machine.
-  environment.etc."homestead/manifest.json".text = builtins.toJSON {
+  environment.etc."homestead/manifest.json".text = lib.toJSON {
     brews = map (b: b.name) config.homebrew.brews;
     casks = map (c: c.name) config.homebrew.casks;
     masApps = lib.attrValues config.homebrew.masApps;
@@ -43,7 +43,7 @@ in
   # Weekly drift check, Monday 09:00: a notification if anything turned up.
   # Full report: ~/Library/Logs/homestead-drift.log
   launchd.user.agents.homestead-drift.serviceConfig = {
-    ProgramArguments = [ "${drift}/bin/homestead-drift" ];
+    ProgramArguments = [ (lib.getExe drift) ];
     EnvironmentVariables.PATH = lib.concatStringsSep ":" [
       "/etc/profiles/per-user/${cfg.user}/bin"
       "/run/current-system/sw/bin"

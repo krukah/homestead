@@ -1,8 +1,7 @@
 # Nix itself: daemon settings, garbage collection, and pinning the registry
 # so `nix shell nixpkgs#foo` reuses this flake's nixpkgs instead of downloading
 # another one.
-{ inputs, lib, ... }:
-{
+{ inputs, lib, ... }: {
   nix = {
     enable = true;
 
@@ -37,11 +36,10 @@
   };
 
   # Only the unfree packages named here are allowed, so nothing unfree sneaks in.
-  nixpkgs.config.allowUnfreePredicate =
-    pkg:
-    builtins.elem (lib.getName pkg) [
-      "terraform"
-    ];
+  nixpkgs.config.allowUnfreePredicate = pkg: lib.elem (lib.getName pkg) [ "terraform" ];
+
+  # Deprecated package aliases don't evaluate, so every package has one name.
+  nixpkgs.config.allowAliases = false;
 
   nixpkgs.hostPlatform = "aarch64-darwin";
 }

@@ -40,7 +40,18 @@
         "x86_64-linux"
         "aarch64-linux"
       ];
-      forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      # Deprecated package aliases don't evaluate, so every package has one name.
+      forAllSystems =
+        f:
+        lib.genAttrs systems (
+          system:
+          f (
+            import nixpkgs {
+              inherit system;
+              config.allowAliases = false;
+            }
+          )
+        );
     in
     {
       # One entry per machine. `hs switch` picks the right one automatically.
@@ -61,19 +72,26 @@
       # Tools for hacking on this repo: `nix develop`, or just cd in with direnv.
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShellNoCC {
-          packages = with pkgs; [
-            nixd
-            nixfmt
-            nixfmt-tree
-            shellcheck
-            shfmt
+          packages = [
+            pkgs.nixd
+            (pkgs.callPackage ./lint { })
           ];
         };
       });
 
-      formatter = forAllSystems (pkgs: pkgs.nixfmt-tree);
+      # `nix fmt`: format, then lint (lint/default.nix).
+      formatter = forAllSystems (pkgs: pkgs.callPackage ./lint { });
 
-      # On a Mac, `nix flake check` builds every machine's full system closure.
-      checks.aarch64-darwin = lib.mapAttrs (_: cfg: cfg.system) self.darwinConfigurations;
+      checks =
+        lib.recursiveUpdate
+          (forAllSystems (pkgs: {
+            # The tree is already exactly what `nix fmt` would make it, lints included.
+            fmt = (pkgs.callPackage ./lint { }).check self;
+            lockfile = pkgs.callPackage ./lint/lockfile.nix { } ./flake.lock;
+          }))
+          {
+            # On a Mac, also build every machine's full system closure.
+            aarch64-darwin = lib.mapAttrs (_: cfg: cfg.system) self.darwinConfigurations;
+          };
     };
 }

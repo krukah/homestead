@@ -1,7 +1,6 @@
 # A GitHub Actions macOS runner. CI runs the real bootstrap.sh against this
 # host, so it mirrors the mini as closely as a throwaway VM allows.
-{ lib, ... }:
-{
+{ lib, ... }: {
   homestead.user = "runner";
   homestead.repo = "/Users/runner/work/homestead/homestead";
 
@@ -10,10 +9,10 @@
 
   # Keep the run short: one small cask proves the Homebrew path works, and
   # App Store installs need an Apple ID.
-  homebrew.casks = lib.mkForce [ "stats" ];
-  homebrew.masApps = lib.mkForce { };
+  homebrew.casks = lib.mkForce [ "stats" ]; # replaces the profile's casks
+  homebrew.masApps = lib.mkForce { }; # no Apple ID on a runner
 
   # A VM has no power-failure or freeze-restart hardware for systemsetup to set.
-  power.restartAfterPowerFailure = lib.mkForce null;
-  power.restartAfterFreeze = lib.mkForce null;
+  power.restartAfterPowerFailure = lib.mkForce null; # no such hardware in a VM
+  power.restartAfterFreeze = lib.mkForce null; # no such hardware in a VM
 }

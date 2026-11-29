@@ -1,6 +1,5 @@
 # The M5 Mac mini: always-on home server, local LLMs, containers.
-{ ... }:
-{
+_: {
   # macOS short username (`id -un`). bootstrap.sh offers to fix this if it's wrong.
   homestead.user = "krukah";
 

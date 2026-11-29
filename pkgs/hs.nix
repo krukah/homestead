@@ -1,5 +1,6 @@
 # `hs`: the one command for living with this repo day to day.
 {
+  lib,
   writeShellApplication,
   nh,
   jq,
@@ -8,7 +9,7 @@ let
   drift = writeShellApplication {
     name = "hs-drift";
     runtimeInputs = [ jq ];
-    text = builtins.readFile ./hs-drift.sh;
+    text = lib.readFile ./hs-drift.sh;
   };
 in
 writeShellApplication {
@@ -78,7 +79,7 @@ writeShellApplication {
         exec nh clean all --keep-since 30d --keep 3 "$@"
         ;;
       check)
-        exec nix flake check "$repo" --no-build "$@"
+        exec nix flake check "$repo" --no-build --option abort-on-warn true "$@"
         ;;
       edit | e)
         cd "$repo"
@@ -102,7 +103,7 @@ writeShellApplication {
         git -C "$repo" status --short --branch 2>/dev/null || true
         ;;
       drift)
-        exec ${drift}/bin/hs-drift "$@"
+        exec ${lib.getExe drift} "$@"
         ;;
       help | -h | --help)
         usage

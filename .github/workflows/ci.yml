@@ -11,18 +11,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Fast: evaluate every machine for every system, check formatting and lint.
+  # Fast: evaluate every machine for every system (any eval warning, such as a
+  # renamed option, is an error), then the format + lint check (lint/).
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: cachix/install-nix-action@v31
       - name: Evaluate all outputs (every host, template, shell)
-        run: nix flake check --no-build --all-systems
-      - name: Formatting
-        run: nix fmt -- --ci
-      - name: Lint bootstrap.sh
-        run: nix develop -c bash -c 'shellcheck bootstrap.sh && shfmt -d -i 2 -ci bootstrap.sh'
+        run: nix flake check --no-build --all-systems --option abort-on-warn true
+      - name: Format and lint
+        run: nix build -L .#checks.x86_64-linux.fmt .#checks.x86_64-linux.lockfile
 
   # Build each Mac's full system closure on real Apple silicon.
   build:
