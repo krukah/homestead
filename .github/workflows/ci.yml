@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   # Fast: evaluate every machine for every system (any eval warning, such as a
-  # renamed option, is an error), then the format + lint check (lint/).
+  # renamed option, is an error), then the format + lint check (github:krukah/lint).
   check:
     runs-on: ubuntu-latest
     steps:

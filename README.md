@@ -78,7 +78,6 @@ homestead/
 │   └── home/              user: zsh, git, CLI tools, toolchains, dotfile links
 ├── home/                  live-editable dotfiles, mirror of $HOME
 ├── pkgs/hs.nix            the hs command
-├── lint/                  `nix fmt` / `nix flake check`: formatter, linters, banned constructs
 ├── server/compose.yaml    containers for the mini (Open WebUI)
 └── templates/             per-project dev shells
 ```
@@ -201,7 +200,7 @@ rest; `nix flake check` (and CI) runs the same thing read-only.
   anti-patterns (`x = x;` → `inherit x;`, `{ ... }:` → `_:`, …).
 - **Lists** between `keep-sorted` markers stay sorted. Groups keep their heading
   comment; sorting happens inside each group.
-- **Banned**, with the replacement (lint/rules.nix): `with` → `pkgs.foo`;
+- **Banned**, with the replacement ([krukah/lint](https://github.com/krukah/lint)'s rules.nix): `with` → `pkgs.foo`;
   `rec { }` → `let`; `<nixpkgs>` → a flake input; `pkgs.lib` → `lib`;
   `builtins.foo` → `lib.foo` whenever lib has it; impure builtins
   (`currentSystem`, `getEnv`, `fetch*`) → inputs; `"${pkg}/bin/x"` →
