@@ -1,6 +1,6 @@
 # Language toolchains, formerly scripts/toolchains.sh. These are the global
 # defaults; for a project that needs specific versions, start it from a
-# template instead:  nix flake init -t ~/Code/homestead#rust
+# template instead:  nix flake init -t github:krukah/templates#rust
 {
   config,
   lib,
