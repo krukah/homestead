@@ -123,14 +123,6 @@ For Ollama to come back after a power cut, someone has to be logged in:
 System Settings → Users & Groups → Automatically log in (requires FileVault off;
 that's the trade-off for an unattended box).
 
-## Sisyphus
-
-The mini runs [sisyphus](https://github.com/krukah/sisyphus), an around-the-clock
-coding loop over each listed repo's `TASKS.md`, with pi and the local
-`qwen3-coder:30b`. It lives in its own repo; every Mac imports its module (off
-by default) and `hosts/mini.nix` turns it on with `services.sisyphus`.
-`sisyphus status` shows where it is; its README has the rest.
-
 ## pi
 
 [pi](https://pi.dev), the coding-agent harness, is on every Mac, already
