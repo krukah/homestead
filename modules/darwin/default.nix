@@ -9,6 +9,7 @@
     ./hs.nix
     ./profiles/workstation.nix
     ./profiles/server.nix
+    ./sisyphus.nix
   ];
 
   options.homestead = {

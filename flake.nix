@@ -56,6 +56,7 @@
 
       packages = forAllSystems (pkgs: {
         hs = pkgs.callPackage ./pkgs/hs.nix { };
+        sisyphus = pkgs.callPackage ./pkgs/sisyphus.nix { };
       });
 
       # Tools for hacking on this repo: `nix develop`, or just cd in with direnv.
