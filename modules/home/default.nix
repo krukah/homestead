@@ -8,7 +8,6 @@
     ./packages.nix
     ./toolchains.nix
     ./dotfiles.nix
-    ./vscode.nix
   ];
 
   # Bump only after reading the home-manager release notes.

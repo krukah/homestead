@@ -1,5 +1,16 @@
 # `hs`: the one command for living with this repo day to day.
-{ writeShellApplication, nh }:
+{
+  writeShellApplication,
+  nh,
+  jq,
+}:
+let
+  drift = writeShellApplication {
+    name = "hs-drift";
+    runtimeInputs = [ jq ];
+    text = builtins.readFile ./hs-drift.sh;
+  };
+in
 writeShellApplication {
   name = "hs";
   runtimeInputs = [ nh ];
@@ -22,6 +33,7 @@ writeShellApplication {
       hs server up|down|logs|ps
                          run the containers in server/compose.yaml (needs OrbStack)
       hs status          show host, repo and current generation
+      hs drift           list everything installed here that the config doesn't declare
 
     Extra arguments after the subcommand go to nh / nix.
     EOF
@@ -88,6 +100,9 @@ writeShellApplication {
         echo "generation: $(readlink /nix/var/nix/profiles/system 2>/dev/null || echo none)"
         echo "system:     $(readlink /run/current-system 2>/dev/null || echo none)"
         git -C "$repo" status --short --branch 2>/dev/null || true
+        ;;
+      drift)
+        exec ${drift}/bin/hs-drift "$@"
         ;;
       help | -h | --help)
         usage
