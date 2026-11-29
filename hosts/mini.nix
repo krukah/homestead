@@ -10,14 +10,15 @@
   # Each fits on the GPU alone with room for context; ~180 GB on disk in all.
   # Too big for 64 GB: Inkling (smallest quant ~75 GB), GLM-4.6/4.7/5 and
   # GLM-4.5-Air, gpt-oss:120b (65 GB), Llama 4 Scout (67 GB). Needs MLX, which
-  # nixpkgs' Ollama is built without: qwen3.8.
+  # nixpkgs' Ollama is built without: qwen3.8, and the default tags of some others
+  # (hence nemotron's explicit GGUF tag below).
   homestead.server.ollamaModels = [
     # generalists
     "qwen3:8b" # 5 GB, Alibaba: fast everyday chat
     "gemma3:27b" # 17 GB, Google: reads images
     "mistral-small3.2:24b" # 15 GB, Mistral: reads images
     "glm-4.7-flash" # 19 GB, Zhipu: quick (MoE, 3B active)
-    "nemotron-3-nano:30b" # 24 GB, NVIDIA: quick (MoE, 3B active), long context
+    "nemotron-3-nano:30b-a3b-q4_K_M" # 24 GB, NVIDIA: quick (MoE, 3B active), long context; the plain :30b tag is MLX-only
 
     # reasoning
     "gpt-oss:20b" # 14 GB, OpenAI: quick (MoE)
