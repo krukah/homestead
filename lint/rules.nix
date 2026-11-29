@@ -6,7 +6,11 @@
 let
   # Every builtin that lib re-exports under the same name. `lib.foo` is the one
   # spelling; `builtins.foo` is banned wherever it would mean the same thing.
-  shadowed = lib.intersectLists (lib.attrNames builtins) (lib.attrNames lib);
+  # The type check drops namesakes that aren't the same thing: `lib.path` is a
+  # library of path functions, not `builtins.path`.
+  shadowed = lib.filter (name: lib.typeOf lib.${name} == lib.typeOf builtins.${name}) (
+    lib.intersectLists (lib.attrNames builtins) (lib.attrNames lib)
+  );
   emptyList = {
     kind = "list_expression";
     regex = "^\\[\\s*\\]$";
