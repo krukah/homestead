@@ -31,7 +31,11 @@ let
 
   # Pulls every declared model that's missing, once Ollama is answering.
   # Add-only: `hs drift` lists models that aren't declared (`ollama rm` them).
-  pullModels = pkgs.writeShellScript "ollama-pull-models" ''
+  # System Settings → Login Items lists background jobs by the file name of the
+  # program they start, so each job here starts a script with a readable name.
+  named = name: text: "${pkgs.writeShellScriptBin name text}/bin/${name}";
+
+  pullModels = named "ollama-pull-models" ''
     ollama=${pkgs.ollama}/bin/ollama
     for _ in $(seq 60); do
       $ollama list >/dev/null 2>&1 && break
@@ -143,8 +147,7 @@ in
     launchd.daemons.gpu-memory-limit = lib.mkIf (server.gpuMemoryLimitMB != null) {
       serviceConfig = {
         ProgramArguments = [
-          "/usr/sbin/sysctl"
-          "iogpu.wired_limit_mb=${toString server.gpuMemoryLimitMB}"
+          (named "gpu-memory-limit" "exec /usr/sbin/sysctl iogpu.wired_limit_mb=${toString server.gpuMemoryLimitMB}")
         ];
         RunAtLoad = true;
       };
@@ -152,12 +155,7 @@ in
 
     launchd.user.agents.ollama-proxy.serviceConfig = {
       ProgramArguments = [
-        "${pkgs.caddy}/bin/caddy"
-        "run"
-        "--adapter"
-        "caddyfile"
-        "--config"
-        "${ollamaProxy}"
+        (named "ollama-proxy" "exec ${pkgs.caddy}/bin/caddy run --adapter caddyfile --config ${ollamaProxy}")
       ];
       RunAtLoad = true;
       KeepAlive = true;
