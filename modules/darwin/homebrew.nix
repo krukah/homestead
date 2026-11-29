@@ -36,6 +36,7 @@ in
       "ghostty"
       "orbstack" # the one Docker engine (+ Linux VMs); provides the docker CLI
       "stats"
+      "tailscale-app" # standalone Tailscale (menu bar); see profiles/server.nix
       "visual-studio-code"
       "zed"
     ];
