@@ -75,11 +75,10 @@
   };
 
   # Things installed outside Nix on purpose: `cargo install`, `uv tool`,
-  # foundryup, elan toolchains.
+  # foundryup. `hs drift` lists whatever lands in them.
   home.sessionPath = [
     "${config.home.homeDirectory}/.local/bin"
     "${config.home.homeDirectory}/.cargo/bin"
-    "${config.home.homeDirectory}/.elan/bin"
     "${config.home.homeDirectory}/.foundry/bin"
   ];
 

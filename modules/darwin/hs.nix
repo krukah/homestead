@@ -8,7 +8,6 @@
 }:
 let
   cfg = config.homestead;
-  hm = config.home-manager.users.${cfg.user};
   hs = pkgs.callPackage ../../pkgs/hs.nix { };
 
   # Named script for the weekly check: System Settings → Login Items lists
@@ -33,8 +32,6 @@ in
     brews = map (b: b.name) config.homebrew.brews;
     casks = map (c: c.name) config.homebrew.casks;
     masApps = lib.attrValues config.homebrew.masApps;
-    rustToolchains = hm.homestead.rust.toolchains;
-    leanToolchains = [ hm.homestead.lean.default ];
     ollamaModels = cfg.server.ollamaModels;
   };
 
