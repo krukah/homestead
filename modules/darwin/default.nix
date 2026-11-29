@@ -1,11 +1,5 @@
 # Everything every Mac gets. Hosts pick a profile and set their username.
-{
-  config,
-  inputs,
-  lib,
-  ...
-}:
-{
+{ config, lib, ... }: {
   imports = [
     ./nix.nix
     ./system.nix
@@ -14,8 +8,6 @@
     ./hs.nix
     ./profiles/workstation.nix
     ./profiles/server.nix
-    # services.sisyphus (github:krukah/sisyphus), off unless a host enables it.
-    inputs.sisyphus.darwinModules.default
   ];
 
   options.homestead = {
