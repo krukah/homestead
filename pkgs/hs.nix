@@ -26,7 +26,7 @@ writeShellApplication {
       hs switch          build, show what changed, and activate
       hs build           build and show what would change, without activating
       hs update [input]  update flake inputs (all, or one), then switch
-      hs upgrade         upgrade Homebrew casks (apps not set to self-update)
+      hs upgrade         bump the pinned Homebrew and its taps, switch, upgrade casks to match
       hs rollback        go back to the previous generation
       hs gc              delete generations older than 30 days, free the store
       hs check           evaluate every machine in the repo (catches typos for all hosts)
@@ -69,7 +69,9 @@ writeShellApplication {
         exec nh darwin switch "$repo" -H "$host" --update "$@"
         ;;
       upgrade)
-        brew update
+        need_host
+        nix flake update brew-src homebrew-core homebrew-cask --flake "$repo"
+        nh darwin switch "$repo" -H "$host"
         exec brew upgrade --cask --greedy "$@"
         ;;
       rollback)

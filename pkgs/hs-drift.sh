@@ -52,6 +52,11 @@ if have brew; then
   report "Homebrew casks not in the config" \
     "brew uninstall --cask <name>, or add it to modules/darwin/homebrew.nix" \
     "$(brew list --cask -1 2>/dev/null | undeclared casks || true)"
+  # Casks older than the version the locked homebrew-cask tap declares.
+  # (Apps that update themselves may be newer; that's fine.)
+  report "casks older than flake.lock's homebrew-cask" \
+    "hs upgrade" \
+    "$(brew outdated --cask --greedy --quiet 2>/dev/null || true)"
 fi
 
 if have mas; then
@@ -100,7 +105,6 @@ fi
 # Directories where `cargo install`, `go install`, `uv tool`, `curl | sh`
 # installers and friends drop binaries. Nix never writes to any of these.
 gopath="$(go env GOPATH 2>/dev/null || echo "$HOME/go")"
-rustup_proxies="cargo cargo-clippy cargo-fmt cargo-miri clippy-driver rls rust-analyzer rust-gdb rust-gdbgui rust-lldb rustc rustdoc rustfmt rustup"
 extra=""
 for dir in "$HOME/.cargo/bin" "$gopath/bin" "$HOME/.local/bin" "$HOME/.bun/bin" \
   "$HOME/.deno/bin" "$HOME/.foundry/bin" "$HOME/.npm-global/bin" "$HOME/Library/pnpm" \
@@ -108,8 +112,6 @@ for dir in "$HOME/.cargo/bin" "$gopath/bin" "$HOME/.local/bin" "$HOME/.bun/bin" 
   [[ -d "$dir" ]] || continue
   for bin in "$dir"/*; do
     [[ -e "$bin" ]] || continue
-    name="${bin##*/}"
-    [[ "$dir" == "$HOME/.cargo/bin" && " $rustup_proxies " == *" $name "* ]] && continue
     extra+="$bin"$'\n'
   done
 done
@@ -118,38 +120,26 @@ report "binaries installed outside Nix" \
   "${extra%$'\n'}"
 
 extra=""
-for dir in .nvm .sdkman .ghcup .pyenv .rbenv .asdf .volta .oh-my-zsh .bun .deno; do
+for dir in .rustup .elan .nvm .sdkman .ghcup .pyenv .rbenv .asdf .volta .oh-my-zsh .bun .deno .local/share/uv/python; do
   [[ -e "$HOME/$dir" ]] && extra+="$HOME/$dir"$'\n'
 done
 report "old toolchain managers homestead replaced" \
   "delete them once nothing needs them" "${extra%$'\n'}"
 
-# --- pinned toolchains ------------------------------------------------------
-
-if have rustup; then
-  report "rustup toolchains not in homestead.rust.toolchains" \
-    "rustup toolchain uninstall <name> (fine to keep if a project's rust-toolchain.toml pins it)" \
-    "$(rustup toolchain list 2>/dev/null | grep -v '^no installed' | sed -E 's/ .*//; s/-(aarch64|x86_64)-apple-darwin$//' |
-      undeclared rustToolchains || true)"
-fi
-
-if have elan; then
-  report "Lean toolchains other than homestead.lean.default" \
-    "elan toolchain uninstall <name> (fine to keep if a project's lean-toolchain pins it)" \
-    "$(elan toolchain list 2>/dev/null | grep -v '^no installed' | sed 's/ .*//' | undeclared leanToolchains || true)"
-fi
-
-# --- add-only lists ---------------------------------------------------------
+# --- pinned, but installed outside the Nix store ---------------------------
 
 if have ollama && ollama list >/dev/null 2>&1; then
-  pulled="$(ollama list | awk 'NR > 1 { print $1 }')"
-  wanted="$(jq -r '.ollamaModels[] | if test(":") then . else . + ":latest" end' "$manifest")"
+  pulled="$(ollama list | awk 'NR > 1 { print $1, $2 }')"
+  wanted="$(jq -r '.ollamaModels // {} | to_entries[] | "\(.key) \(.value)"' "$manifest")"
   report "Ollama models not in homestead.server.ollamaModels" \
     "ollama rm <model>, or declare it in hosts/<host>.nix" \
-    "$(comm -23 <(sort -u <<<"$pulled") <(sort -u <<<"$wanted") | grep . || true)"
+    "$(comm -23 <(cut -d' ' -f1 <<<"$pulled" | sort -u) <(cut -d' ' -f1 <<<"$wanted" | sort -u) | grep . || true)"
   report "declared Ollama models not pulled yet" \
     "they download in the background; progress in ~/Library/Logs/ollama-models.log" \
-    "$(comm -13 <(sort -u <<<"$pulled") <(sort -u <<<"$wanted") | grep . || true)"
+    "$(comm -13 <(cut -d' ' -f1 <<<"$pulled" | sort -u) <(cut -d' ' -f1 <<<"$wanted" | sort -u) | grep . || true)"
+  report "Ollama models whose ID isn't the one pinned (name, pinned ID, ID here)" \
+    "the tag moved upstream: \`ollama pull\` it and update the ID in hosts/<host>.nix, or keep the old one" \
+    "$(join <(sort <<<"$wanted") <(sort <<<"$pulled") | awk '$2 != $3' || true)"
 fi
 
 # --- background services ----------------------------------------------------

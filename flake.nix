@@ -17,7 +17,33 @@
     };
 
     # Installs and pins Homebrew itself, so a fresh Mac needs nothing but Nix.
-    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    nix-homebrew = {
+      url = "github:zhaofengli/nix-homebrew";
+      inputs.brew-src.follows = "brew-src";
+    };
+
+    # Homebrew itself, plus its formula and cask definitions, locked like any
+    # other input: a cask installs the version flake.lock says, not whatever
+    # Homebrew's API serves today. The taps are written against Homebrew's
+    # main branch, so all three move together (`hs upgrade`).
+    brew-src = {
+      url = "github:Homebrew/brew";
+      flake = false;
+    };
+    homebrew-core = {
+      url = "github:homebrew/homebrew-core";
+      flake = false;
+    };
+    homebrew-cask = {
+      url = "github:homebrew/homebrew-cask";
+      flake = false;
+    };
+
+    # Exact Rust releases (stable by version, nightly by date) as Nix packages.
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Prebuilt nix-index database: `, cowsay` runs anything in nixpkgs without
     # installing it, and unknown commands suggest the package that provides them.

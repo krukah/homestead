@@ -11,7 +11,9 @@ name: homestead
 
 services:
   open-webui:
-    image: ghcr.io/open-webui/open-webui:main
+    # Pinned by digest (the tag alone moves). To upgrade: docker pull the tag,
+    # copy the new digest from `docker image inspect`, then `hs server up`.
+    image: ghcr.io/open-webui/open-webui:main@sha256:ff7f7cbb4545aacec2c22d085b2bc406b299c119bd98747421124a1a6c03795f
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:8080"

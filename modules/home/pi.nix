@@ -36,7 +36,9 @@ let
   ];
   matches = needles: id: lib.any (n: lib.hasInfix n id) needles;
 
-  chatModels = lib.filter (id: !lib.hasInfix "embedding" id) server.homestead.server.ollamaModels;
+  chatModels = lib.filter (id: !lib.hasInfix "embedding" id) (
+    lib.attrNames server.homestead.server.ollamaModels
+  );
 
   model = id: {
     inherit id;

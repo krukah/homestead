@@ -56,7 +56,7 @@ jobs:
           hs status
           test "$(cat /etc/homestead/host)" = ci
           # CLI tools come from Nix, ahead of Homebrew on PATH
-          for t in rg fd gh nh hs jq uv rustup node go; do command -v "$t"; done
+          for t in rg fd gh nh hs jq uv cargo rustc nightly lean lake python3 node go; do command -v "$t"; done
           [[ "$(command -v rg)" == /etc/profiles/per-user/* ]]
           echo "EDITOR=$EDITOR JAVA_HOME=$JAVA_HOME"
           test "$EDITOR" = nvim

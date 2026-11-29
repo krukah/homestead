@@ -42,13 +42,18 @@ let
       sleep 5
     done
     have="$($ollama list 2>/dev/null | awk 'NR > 1 { print $1 }')"
-    for model in ${lib.escapeShellArgs server.ollamaModels}; do
-      case "$model" in *:*) tag="$model" ;; *) tag="$model:latest" ;; esac
-      if ! grep -qxF "$tag" <<<"$have"; then
+    while read -r model id; do
+      if ! grep -qxF "$model" <<<"$have"; then
         echo "$(date): pulling $model"
         $ollama pull "$model" || echo "$(date): couldn't pull $model"
       fi
-    done
+      got="$($ollama list 2>/dev/null | awk -v m="$model" '$1 == m { print $2 }')"
+      if [[ -n "$got" && "$got" != "$id" ]]; then
+        echo "$(date): $model is $got, but the config pins $id: the tag moved upstream"
+      fi
+    done <<'EOF'
+    ${lib.concatStringsSep "\n" (lib.mapAttrsToList (model: id: "${model} ${id}") server.ollamaModels)}
+    EOF
   '';
 in
 {
@@ -72,10 +77,16 @@ in
     };
 
     ollamaModels = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      example = [ "qwen3:8b" ];
-      description = "Ollama models to keep pulled (name or name:tag, as in `ollama pull`).";
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      example = {
+        "qwen3:8b" = "500a1f067a9f";
+      };
+      description = ''
+        Ollama models to keep pulled (name:tag, as in `ollama pull`), each
+        mapped to the ID `ollama list` shows for it. Ollama can only pull a
+        tag's current version, so the ID is checked rather than fetched.
+      '';
     };
 
     linuxBuilder.enable = lib.mkEnableOption ''
@@ -134,7 +145,7 @@ in
 
     # Runs at login and again whenever the model list changes (the script, and
     # so this agent's plist, changes with it). Log: ~/Library/Logs/ollama-models.log
-    launchd.user.agents.ollama-models = lib.mkIf (server.ollamaModels != [ ]) {
+    launchd.user.agents.ollama-models = lib.mkIf (server.ollamaModels != { }) {
       serviceConfig = {
         ProgramArguments = [ "${pullModels}" ];
         EnvironmentVariables.OLLAMA_HOST = "127.0.0.1:11434";
@@ -175,13 +186,16 @@ in
       fi
 
       # Open WebUI and the Ollama API on the tailnet, over HTTPS (tailnet only).
-      # Needs the app signed in once, and Serve enabled for the tailnet.
-      ts() { sudo -u ${cfg.user} ${tailscale} "$@"; }
-      if [ -x ${tailscale} ] && ts status >/dev/null 2>&1; then
+      # Needs the app signed in to homestead.tailnet, with Serve enabled there.
+      # On any other tailnet `serve` waits forever for a browser approval, so
+      # check first, and never let a call hold up the switch.
+      ts() { sudo -u ${cfg.user} ${lib.getExe' pkgs.coreutils "timeout"} 20 ${tailscale} "$@"; }
+      tailnet="$(ts status --json 2>/dev/null | ${lib.getExe pkgs.jq} -r '.MagicDNSSuffix // "no tailnet"' || true)"
+      if [ "$tailnet" = ${lib.escapeShellArg config.homestead.tailnet} ]; then
         ts serve --bg --https=443 http://127.0.0.1:3000 >/dev/null || echo "tailscale serve failed for Open WebUI" >&2
         ts serve --bg --https=11434 http://127.0.0.1:11435 >/dev/null || echo "tailscale serve failed for Ollama" >&2
       else
-        echo "Tailscale isn't signed in: open the Tailscale app and sign in, then hs switch" >&2
+        echo "Tailscale is on '$tailnet', not ${config.homestead.tailnet}: switch accounts in the Tailscale app, then hs switch" >&2
       fi
 
       # OrbStack (and so Open WebUI) comes back after a reboot.

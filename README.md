@@ -27,7 +27,7 @@ Everything goes through `hs`:
 | `hs switch` | build, show the package diff, activate |
 | `hs build` | same, without activating (what *would* change) |
 | `hs update` | bump all inputs (nixpkgs, nix-darwin, …), then switch |
-| `hs upgrade` | upgrade Homebrew apps |
+| `hs upgrade` | bump the pinned Homebrew taps, switch, upgrade casks to match |
 | `hs rollback` | back to the previous generation |
 | `hs gc` | drop generations older than 30 days |
 | `hs check` | evaluate every machine (catches typos on hosts you're not on) |
@@ -53,13 +53,20 @@ The rule: install things by editing the repo, never with `brew install`,
 `cargo install`, `npm -g`, `uv tool`, `curl | sh` or the App Store. (VS Code
 extensions are the exception: Settings Sync owns them.) `hs drift` catches
 anything that slipped past the rule: stray formulae, casks, App Store apps,
-hand-installed binaries, extra rustup/Lean toolchains, undeclared Ollama
-models, unmanaged launch agents, uncommitted config. It also runs every Monday
+hand-installed binaries, leftover toolchain managers, casks behind the lock,
+undeclared or re-pushed Ollama models, unmanaged launch agents, uncommitted config. It also runs every Monday
 at 09:00 and posts a notification if it finds anything.
 
-rustup and elan download toolchains outside Nix, so the global ones are pinned
-by exact version in `modules/home/toolchains.nix` (`homestead.rust.toolchains`,
-`homestead.lean.default`). Bump them there.
+Everything is pinned by `flake.lock`, the same way: nixpkgs, the Rust
+toolchains (via rust-overlay: latest stable, plus nightly behind `nightly
+cargo …`), Lean, Python, and Homebrew's own formula and cask definitions
+(`homebrew-core`, `homebrew-cask`), so a cask installs the version the lock
+says, not whatever Homebrew serves today. Nothing downloads a compiler on its
+own (no rustup, elan or `uv python install`); a project that needs another
+version declares it in its own flake. What a lock can't hold is pinned by
+digest instead: the Open WebUI image in `server/compose.yaml`, and each Ollama
+model's ID in `hosts/mini.nix`. The exceptions are App Store apps and casks
+that update themselves.
 
 ## What's here
 
@@ -112,7 +119,7 @@ from anywhere on the tailnet over HTTPS:
 
 Knobs in `hosts/mini.nix`:
 
-- `homestead.server.ollamaModels`: models to keep pulled.
+- `homestead.server.ollamaModels`: models to keep pulled, each with its `ollama list` ID.
 - `homestead.server.gpuMemoryLimitMB`: let the GPU wire more RAM, so bigger
   models fit (leave ~8 GB for macOS).
 - `homestead.server.sshKeys`: public keys allowed to SSH in.
@@ -152,8 +159,8 @@ To switch it to this:
 4. Open a new terminal. Same prompt, same aliases; tools now come from Nix
    (`which rg` → `/etc/profiles/per-user/…`).
 5. The old toolchain managers are no longer loaded and can go once you're
-   happy: `~/.nvm`, `~/.sdkman`, `~/.ghcup`, `~/.oh-my-zsh`. `~/.rustup` and
-   `~/.cargo` stay: Nix's rustup uses them.
+   happy: `~/.nvm`, `~/.sdkman`, `~/.ghcup`, `~/.oh-my-zsh`, `~/.rustup`, `~/.elan`
+   (`hs drift` lists whichever are left).
 6. Homebrew formulae that Nix now provides are still installed, but Nix's come
    first on PATH. `brew leaves` lists them. When ready, set
    `homebrew.onActivation.cleanup = "uninstall"` in `hosts/laptop.nix` and
