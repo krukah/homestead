@@ -39,6 +39,16 @@
       '';
     };
 
+    tailnet = lib.mkOption {
+      type = lib.types.str;
+      default = "tail90b957.ts.net";
+      description = ''
+        The tailnet's MagicDNS domain, for reaching the mini from other Macs.
+        Not a secret: Tailscale's HTTPS certificates publish it in the public
+        certificate-transparency logs.
+      '';
+    };
+
     profiles.workstation.enable = lib.mkEnableOption "the full desktop app set (comms, browsers, editors)";
     profiles.server.enable = lib.mkEnableOption "always-on home-server settings and services";
   };

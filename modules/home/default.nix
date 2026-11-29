@@ -8,6 +8,7 @@
     ./packages.nix
     ./toolchains.nix
     ./dotfiles.nix
+    ./pi.nix
   ];
 
   # Bump only after reading the home-manager release notes.

@@ -128,6 +128,16 @@ For Ollama to come back after a power cut, someone has to be logged in:
 System Settings → Users & Groups → Automatically log in (requires FileVault off;
 that's the trade-off for an unattended box).
 
+## pi
+
+[pi](https://pi.dev), the coding-agent harness, is on every Mac, already
+pointed at the mini's Ollama: every chat model in `homestead.server.ollamaModels`
+shows up as `ollama/<model>` (localhost on the mini, the tailnet elsewhere). It
+starts on `qwen3-coder:30b`; change that in `home/.pi/agent/settings.json`, or
+pick per run with `pi --model ollama/gpt-oss:20b`. For hosted models, `/login`
+inside pi; the credentials stay in `~/.pi/agent/auth.json`, out of the repo.
+Update pi with `hs update`, not `pi update self`.
+
 ## Moving the existing laptop over
 
 The laptop was set up by the old Brewfile + stow bootstrap (commit `2782441`).
