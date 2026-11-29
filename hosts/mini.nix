@@ -50,6 +50,20 @@ _: {
   # the embedding model can be loaded together; leaves 12 GB for macOS + OrbStack.
   homestead.server.gpuMemoryLimitMB = 53248;
 
+  # The overnight coding loop (modules/darwin/sisyphus.nix): works through each
+  # repo's TASKS.md around the clock. `sisyphus status`; failures in
+  # ~/.local/state/sisyphus/FAILED.md; finished work on each checkout's `sisyphus` branch.
+  homestead.sisyphus = {
+    enable = true;
+    repos = [
+      { path = "/Users/krukah/Code/noether-labs"; }
+      {
+        path = "/Users/krukah/Code/mccfr";
+        base = "master";
+      }
+    ];
+  };
+
   # A fresh machine, so Homebrew holds exactly what the config lists:
   # `brew install`-ing something by hand is undone on the next `hs switch`.
   homebrew.onActivation.cleanup = "uninstall";
