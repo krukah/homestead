@@ -57,6 +57,9 @@ _: {
   # `brew install`-ing something by hand is undone on the next `hs switch`.
   homebrew.onActivation.cleanup = "uninstall";
 
+  # Installed by `nix run github:krukah/sisyphus -- install`, which manages it.
+  homestead.launchAgents = [ "io.github.krukah.sisyphus" ];
+
   # Apple's apps that came with the Mac, declared so `hs drift` stays quiet.
   homebrew.masApps = {
     GarageBand = 682658836;
