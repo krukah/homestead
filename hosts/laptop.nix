@@ -2,7 +2,7 @@
 { ... }:
 {
   # macOS short username (`id -un`). bootstrap.sh offers to fix this if it's wrong.
-  homestead.user = "kelechi";
+  homestead.user = "krukah";
 
   homestead.profiles.workstation.enable = true;
 
