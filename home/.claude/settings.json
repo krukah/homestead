@@ -23,5 +23,6 @@
   "remoteControlAtStartup": true,
   "voiceEnabled": true,
   "agentPushNotifEnabled": true,
-  "inputNeededNotifEnabled": true
+  "inputNeededNotifEnabled": true,
+  "outputStyle": "Concise"
 }
