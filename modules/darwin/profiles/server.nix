@@ -186,13 +186,16 @@ in
       fi
 
       # Open WebUI and the Ollama API on the tailnet, over HTTPS (tailnet only).
-      # Needs the app signed in once, and Serve enabled for the tailnet.
-      ts() { sudo -u ${cfg.user} ${tailscale} "$@"; }
-      if [ -x ${tailscale} ] && ts status >/dev/null 2>&1; then
+      # Needs the app signed in to homestead.tailnet, with Serve enabled there.
+      # On any other tailnet `serve` waits forever for a browser approval, so
+      # check first, and never let a call hold up the switch.
+      ts() { sudo -u ${cfg.user} ${lib.getExe' pkgs.coreutils "timeout"} 20 ${tailscale} "$@"; }
+      tailnet="$(ts status --json 2>/dev/null | ${lib.getExe pkgs.jq} -r '.MagicDNSSuffix // "no tailnet"' || true)"
+      if [ "$tailnet" = ${lib.escapeShellArg config.homestead.tailnet} ]; then
         ts serve --bg --https=443 http://127.0.0.1:3000 >/dev/null || echo "tailscale serve failed for Open WebUI" >&2
         ts serve --bg --https=11434 http://127.0.0.1:11435 >/dev/null || echo "tailscale serve failed for Ollama" >&2
       else
-        echo "Tailscale isn't signed in: open the Tailscale app and sign in, then hs switch" >&2
+        echo "Tailscale is on '$tailnet', not ${config.homestead.tailnet}: switch accounts in the Tailscale app, then hs switch" >&2
       fi
 
       # OrbStack (and so Open WebUI) comes back after a reboot.
