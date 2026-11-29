@@ -110,7 +110,8 @@ Open WebUI is now at http://localhost:3000. Once Serve is enabled for your
 tailnet (Tailscale prints the link the first time), `hs switch` also shares it
 from anywhere on the tailnet over HTTPS:
 
-- Open WebUI: `https://mini.<tailnet>.ts.net`
+- Open WebUI: `https://mini.<tailnet>.ts.net`, with no login (single-user; only
+  your tailnet devices can reach it)
 - Ollama API: `https://mini.<tailnet>.ts.net:11434`, through a small Caddy
   proxy, because Ollama only answers requests addressed to localhost.
 

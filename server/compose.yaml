@@ -19,6 +19,10 @@ services:
       # host.docker.internal is the Mac itself, where Ollama listens.
       OLLAMA_BASE_URL: http://host.docker.internal:11434
       WEBUI_NAME: homestead
+      # Single-user, no login: only tailnet devices can reach it (Tailscale
+      # Serve, tailnet only). Open WebUI allows this only before any account
+      # exists; to switch back later you'd have to start from a fresh volume.
+      WEBUI_AUTH: "False"
     volumes:
       - open-webui:/app/backend/data
 
