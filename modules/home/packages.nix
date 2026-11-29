@@ -60,7 +60,6 @@
     gnupg
 
     # macOS
-    blueutil # Bluetooth from the terminal
     cocoapods
     mas # Mac App Store CLI
   ];

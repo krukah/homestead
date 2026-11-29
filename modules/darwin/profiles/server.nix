@@ -9,6 +9,24 @@
 let
   cfg = config.homestead;
   server = cfg.server;
+
+  # Pulls every declared model that's missing, once Ollama is answering.
+  # Add-only: `hs drift` lists models that aren't declared (`ollama rm` them).
+  pullModels = pkgs.writeShellScript "ollama-pull-models" ''
+    ollama=${pkgs.ollama}/bin/ollama
+    for _ in $(seq 60); do
+      $ollama list >/dev/null 2>&1 && break
+      sleep 5
+    done
+    have="$($ollama list 2>/dev/null | awk 'NR > 1 { print $1 }')"
+    for model in ${lib.escapeShellArgs server.ollamaModels}; do
+      case "$model" in *:*) tag="$model" ;; *) tag="$model:latest" ;; esac
+      if ! grep -qxF "$tag" <<<"$have"; then
+        echo "$(date): pulling $model"
+        $ollama pull "$model" || echo "$(date): couldn't pull $model"
+      fi
+    done
+  '';
 in
 {
   options.homestead.server = {
@@ -28,6 +46,13 @@ in
         it at roughly two thirds to three quarters of RAM; raising it lets
         bigger models fit. Leave ~8 GB for macOS. Null keeps Apple's default.
       '';
+    };
+
+    ollamaModels = lib.mkOption {
+      type = with lib.types; listOf str;
+      default = [ ];
+      example = [ "qwen3:8b" ];
+      description = "Ollama models to keep pulled (name or name:tag, as in `ollama pull`).";
     };
 
     linuxBuilder.enable = lib.mkEnableOption ''
@@ -81,6 +106,18 @@ in
       ProcessType = "Interactive";
       StandardOutPath = "${cfg.home}/Library/Logs/ollama.log";
       StandardErrorPath = "${cfg.home}/Library/Logs/ollama.log";
+    };
+
+    # Runs at login and again whenever the model list changes (the script, and
+    # so this agent's plist, changes with it). Log: ~/Library/Logs/ollama-models.log
+    launchd.user.agents.ollama-models = lib.mkIf (server.ollamaModels != [ ]) {
+      serviceConfig = {
+        ProgramArguments = [ "${pullModels}" ];
+        EnvironmentVariables.OLLAMA_HOST = "127.0.0.1:11434";
+        RunAtLoad = true;
+        StandardOutPath = "${cfg.home}/Library/Logs/ollama-models.log";
+        StandardErrorPath = "${cfg.home}/Library/Logs/ollama-models.log";
+      };
     };
 
     launchd.daemons.gpu-memory-limit = lib.mkIf (server.gpuMemoryLimitMB != null) {

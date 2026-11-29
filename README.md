@@ -32,6 +32,7 @@ Everything goes through `hs`:
 | `hs gc` | drop generations older than 30 days |
 | `hs check` | evaluate every machine (catches typos on hosts you're not on) |
 | `hs server up` | start the containers in `server/compose.yaml` |
+| `hs drift` | list everything installed here that the config doesn't declare |
 
 Making changes:
 
@@ -48,6 +49,18 @@ Making changes:
 
 Flakes only see files git knows about: `git add` new files before `hs switch`.
 
+The rule: install things by editing the repo, never with `brew install`,
+`cargo install`, `npm -g`, `uv tool`, `curl | sh` or the App Store. (VS Code
+extensions are the exception: Settings Sync owns them.) `hs drift` catches
+anything that slipped past the rule: stray formulae, casks, App Store apps,
+hand-installed binaries, extra rustup/Lean toolchains, undeclared Ollama
+models, unmanaged launch agents, uncommitted config. It also runs every Monday
+at 09:00 and posts a notification if it finds anything.
+
+rustup and elan download toolchains outside Nix, so the global ones are pinned
+by exact version in `modules/home/toolchains.nix` (`homestead.rust.toolchains`,
+`homestead.lean.default`). Bump them there.
+
 ## What's here
 
 ```
@@ -62,7 +75,7 @@ homestead/
 ├── modules/
 │   ├── darwin/            system: Nix, macOS defaults, Touch ID sudo, Homebrew,
 │   │   └── profiles/      workstation (all the apps) / server (always-on, LLMs)
-│   └── home/              user: zsh, git, CLI tools, toolchains, dotfile links, VS Code
+│   └── home/              user: zsh, git, CLI tools, toolchains, dotfile links
 ├── home/                  live-editable dotfiles, mirror of $HOME
 ├── pkgs/hs.nix            the hs command
 ├── server/compose.yaml    containers for the mini (Open WebUI)
@@ -82,9 +95,9 @@ Once, after bootstrap:
 sudo tailscale up
 ```
 
-```bash
-ollama pull qwen3:8b
-```
+Models are declared in `hosts/mini.nix` (`homestead.server.ollamaModels`) and
+pulled in the background after `hs switch`; progress in
+`~/Library/Logs/ollama-models.log`.
 
 Open OrbStack once so its engine is running, then:
 
@@ -105,6 +118,7 @@ tailscale serve --bg --https=11434 http://127.0.0.1:11434
 
 Knobs in `hosts/mini.nix`:
 
+- `homestead.server.ollamaModels`: models to keep pulled.
 - `homestead.server.gpuMemoryLimitMB`: let the GPU wire more RAM, so bigger
   models fit (leave ~8 GB for macOS).
 - `homestead.server.sshKeys`: public keys allowed to SSH in.
