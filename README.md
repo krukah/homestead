@@ -43,7 +43,7 @@ Making changes:
   `git add` it, `hs switch`. It's symlinked to the live checkout, so editing
   `~/.config/zed/settings.json` *is* editing the repo. Commit when happy.
 - **Try something once:** `, cowsay hi` runs any nixpkgs program without installing it.
-- **New project:** `nix flake init -t ~/Code/homestead#rust` (or `node`, `python`,
+- **New project:** `nix flake init -t github:krukah/templates#rust` (or `node`, `python`,
   `go`, `haskell`, `zig`, `ocaml`, `scala`, `default`), then `direnv allow`. The
   project's toolchain loads whenever you `cd` in, pinned by its own `flake.lock`.
 
@@ -79,7 +79,6 @@ homestead/
 ├── home/                  live-editable dotfiles, mirror of $HOME
 ├── pkgs/hs.nix            the hs command
 ├── server/compose.yaml    containers for the mini (Open WebUI)
-└── templates/             per-project dev shells
 ```
 
 ## The mini
@@ -184,7 +183,7 @@ identity and defaults live in `modules/home/git.nix`.
 
 ## CI
 
-Every push and PR: evaluates every host and template (warnings fail it), runs
+Every push and PR: evaluates every host (warnings fail it), runs
 `nix fmt`'s checks, builds the `mini` and `laptop` systems on Apple silicon, and runs the real
 `bootstrap.sh` on a clean macOS runner (host `ci`), then checks the result.
 

@@ -54,7 +54,7 @@
         };
 
       # Darwin is the real target. The Linux systems exist so the helper
-      # package, dev shell and templates can be built and tested anywhere.
+      # package and dev shell can be built and tested anywhere.
       systems = [
         "aarch64-darwin"
         "x86_64-linux"
@@ -81,9 +81,6 @@
         # Throwaway GitHub Actions runner: proves a from-scratch bootstrap works.
         ci = homestead.mkDarwin { host = "ci"; };
       };
-
-      # `nix flake init -t github:krukah/homestead#rust` (or ~/Code/homestead#rust)
-      templates = import ./templates;
 
       packages = forAllSystems (pkgs: {
         hs = pkgs.callPackage ./pkgs/hs.nix { };
