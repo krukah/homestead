@@ -149,9 +149,12 @@ fi
 # --- background services ----------------------------------------------------
 
 extra=""
+known="$(declared launchAgents)"
 for plist in "$HOME"/Library/LaunchAgents/*.plist; do
   [[ -e "$plist" ]] || continue
-  [[ "${plist##*/}" == org.nixos.* ]] && continue
+  name="${plist##*/}"
+  [[ "$name" == org.nixos.* ]] && continue
+  grep -qxF "${name%.plist}" <<<"$known" && continue # homestead.launchAgents
   extra+="$plist"$'\n'
 done
 report "launch agents not managed by homestead" \
