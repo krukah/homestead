@@ -17,7 +17,7 @@ in
   # Projects pin their own (rust-toolchain.toml, lean-toolchain) on top.
   options.homestead = {
     rust.toolchains = lib.mkOption {
-      type = with lib.types; listOf str;
+      type = lib.types.listOf lib.types.str;
       default = [
         "1.100.1"
         "nightly-2026-11-29"
@@ -31,54 +31,66 @@ in
     };
   };
 
-  config.home.packages = with pkgs; [
+  config.home.packages = [
     # rust: rustup manages stable + nightly (see activation below)
-    rustup
-    cargo-flamegraph
-    cargo-leptos
-    cargo-llvm-cov
-    cargo-nextest
-    cargo-show-asm
-    leptosfmt
-    samply
-    sqlx-cli
-    trunk
-    wasm-bindgen-cli # must match the project's wasm-bindgen version; pin per project if it doesn't
-    binaryen # wasm-opt
+    # keep-sorted start
+    pkgs.binaryen # wasm-opt
+    pkgs.cargo-flamegraph
+    pkgs.cargo-leptos
+    pkgs.cargo-llvm-cov
+    pkgs.cargo-nextest
+    pkgs.cargo-show-asm
+    pkgs.leptosfmt
+    pkgs.rustup
+    pkgs.samply
+    pkgs.sqlx-cli
+    pkgs.trunk
+    pkgs.wasm-bindgen-cli_0_2_130 # must match the project's wasm-bindgen version; pin per project if it doesn't
+    # keep-sorted end
 
     # javascript
-    nodejs # current LTS
-    pnpm
+    # keep-sorted start
+    pkgs.nodejs # current LTS
+    pkgs.pnpm
+    # keep-sorted end
 
     # python: uv installs and manages interpreters (`uv python install 3.13`)
-    uv
+    pkgs.uv
 
     # go, zig
-    go
-    zig
+    # keep-sorted start
+    pkgs.go
+    pkgs.zig
+    # keep-sorted end
 
     # haskell
-    ghc
-    cabal-install
-    stack
-    haskell-language-server
+    # keep-sorted start
+    pkgs.cabal-install
+    pkgs.ghc
+    pkgs.haskell-language-server
+    pkgs.stack
+    # keep-sorted end
 
     # lean: elan picks the toolchain from each project's lean-toolchain file
-    elan
+    pkgs.elan
 
     # jvm & scala
-    coursier
-    sbt
-    scala
-    scala-cli
-    scalafmt
+    # keep-sorted start
+    pkgs.coursier
+    pkgs.sbt
+    pkgs.scala
+    pkgs.scala-cli
+    pkgs.scalafmt
+    # keep-sorted end
 
     # ocaml & rocq
-    opam
-    rocq-core
+    # keep-sorted start
+    pkgs.opam
+    pkgs.rocq-core
+    # keep-sorted end
 
     # ethereum
-    foundry
+    pkgs.foundry
   ];
 
   config.programs.java = {
@@ -90,7 +102,7 @@ in
   # what's missing; a network failure never fails the switch.
   config.home.activation.pinnedToolchains = lib.hm.dag.entryAfter [ "installPackages" ] ''
     export RUSTUP_HOME="${home}/.rustup" CARGO_HOME="${home}/.cargo"
-    rustup=${pkgs.rustup}/bin/rustup
+    rustup=${lib.getExe pkgs.rustup}
     have="$($rustup toolchain list 2>/dev/null || true)"
     for tc in ${lib.escapeShellArgs cfg.rust.toolchains}; do
       if ! grep -q "^$tc-" <<<"$have"; then
@@ -102,7 +114,7 @@ in
       run $rustup default ${lib.escapeShellArg (lib.head cfg.rust.toolchains)} || true
     fi
 
-    elan=${pkgs.elan}/bin/elan
+    elan=${lib.getExe pkgs.elan}
     if ! grep -qxF ${lib.escapeShellArg ''default_toolchain = "${cfg.lean.default}"''} "${home}/.elan/settings.toml" 2>/dev/null \
       || ! $elan toolchain list 2>/dev/null | grep -qxF ${lib.escapeShellArg cfg.lean.default}; then
       run $elan default ${lib.escapeShellArg cfg.lean.default} \

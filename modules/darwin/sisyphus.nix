@@ -20,14 +20,14 @@
 }:
 let
   cfg = config.homestead;
-  sisyphus = cfg.sisyphus;
+  inherit (cfg) sisyphus;
   hm = config.home-manager.users.${cfg.user};
   package = pkgs.callPackage ../../pkgs/sisyphus.nix { };
 
   # pi inside the sandbox: only sisyphus's model, reached via the Mac.
   modelId = lib.removePrefix "ollama/" sisyphus.model;
   piModels = pkgs.writeText "sisyphus-pi-models.json" (
-    builtins.toJSON {
+    lib.toJSON {
       providers.ollama = {
         name = "Ollama (mini)";
         baseUrl = "http://host.docker.internal:11434/v1";
@@ -38,7 +38,7 @@ let
             id = modelId;
             reasoning = false;
             input = [ "text" ];
-            contextWindow = sisyphus.contextWindow;
+            inherit (sisyphus) contextWindow;
           }
         ];
       };
@@ -55,15 +55,14 @@ let
   };
   # Changes whenever the Dockerfile, verify.sh or a pin does, so `sisyphus`
   # rebuilds the image (and starts fresh toolchain volumes) by itself.
-  tag =
-    "homestead-sisyphus:"
-    + lib.substring 0 12 (builtins.hashString "sha256" "${context}${builtins.toJSON buildArgs}");
+  tag = "homestead-sisyphus:${
+    lib.substring 0 12 (lib.hashString "sha256" "${context}${lib.toJSON buildArgs}")
+  }";
 
   stateDir = "${cfg.home}/.local/state/sisyphus";
 
   repo = lib.types.submodule (
-    { config, ... }:
-    {
+    { config, ... }: {
       options = {
         path = lib.mkOption {
           type = lib.types.str;
@@ -171,12 +170,10 @@ in
 
     environment.systemPackages = [ package ];
 
-    environment.etc."homestead/sisyphus.json".text = builtins.toJSON {
+    environment.etc."homestead/sisyphus.json".text = lib.toJSON {
       inherit stateDir;
-      image = {
-        inherit tag context buildArgs;
-      };
-      piModels = piModels;
+      image = { inherit tag context buildArgs; };
+      inherit piModels;
       inherit (sisyphus) model maxAttempts maxSubtasks;
       ollama = "127.0.0.1:11434";
       breakerFailures = sisyphus.breaker.failures;
@@ -184,14 +181,14 @@ in
       idleSecs = 300;
       timeouts = lib.mapAttrs (_: m: m * 60) sisyphus.timeoutMinutes;
       inherit (sisyphus) container;
-      repos = sisyphus.repos;
+      inherit (sisyphus) repos;
     };
 
     # Starts at login, restarts if it dies (at most once a minute). It waits by
     # itself for OrbStack and Ollama to come up. Log: ~/Library/Logs/sisyphus.log
     launchd.user.agents.sisyphus.serviceConfig = {
       ProgramArguments = [
-        "${package}/bin/sisyphus"
+        (lib.getExe package)
         "run"
       ];
       RunAtLoad = true;

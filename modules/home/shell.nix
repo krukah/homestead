@@ -1,6 +1,5 @@
 # zsh + oh-my-zsh, translated from the old home/.zshrc, .zprofile and .zshenv.
-{ config, lib, ... }:
-{
+{ config, lib, ... }: {
   programs.zsh = {
     enable = true;
 

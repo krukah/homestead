@@ -21,9 +21,11 @@ in
   # /etc/zshrc etc. are generated so every shell finds Nix, even with an empty ~/.zshrc.
   programs.zsh.enable = true;
 
-  environment.systemPackages = with pkgs; [
-    git
-    vim
+  environment.systemPackages = [
+    # keep-sorted start
+    pkgs.git
+    pkgs.vim
+    # keep-sorted end
   ];
 
   system.defaults = {

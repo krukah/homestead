@@ -1,6 +1,5 @@
 # The daily-driver laptop: every app, every toolchain.
-{ ... }:
-{
+_: {
   # macOS short username (`id -un`). bootstrap.sh offers to fix this if it's wrong.
   homestead.user = "krukah";
 

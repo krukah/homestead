@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # `hs drift`: everything installed on this Mac that the config doesn't declare.
 # Reads what *is* declared from /etc/homestead/manifest.json (written by
 # modules/darwin/hs.nix on every switch) and compares it with what's actually
@@ -73,7 +74,7 @@ if have brew; then
   for app in /Applications/*.app; do
     [[ -e "$app" ]] || continue
     base="${app##*/}"
-    [[ "$base" == Safari.app ]] && continue # part of macOS
+    [[ "$base" == Safari.app ]] && continue          # part of macOS
     [[ -e "$app/Contents/_MASReceipt" ]] && continue # App Store, covered above
     grep -qxF "$base" <<<"$cask_apps" || extra+="$base"$'\n'
   done

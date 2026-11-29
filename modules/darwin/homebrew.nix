@@ -10,7 +10,7 @@ in
 {
   nix-homebrew = {
     enable = true;
-    user = cfg.user;
+    inherit (cfg) user;
     # Take over an existing /opt/homebrew (the laptop, GitHub runners) without
     # uninstalling what's already there.
     autoMigrate = true;
@@ -29,6 +29,7 @@ in
 
     # On every Mac.
     casks = [
+      # keep-sorted start
       "1password"
       "claude"
       "claude-code"
@@ -39,6 +40,7 @@ in
       "tailscale-app" # standalone Tailscale (menu bar); see profiles/server.nix
       "visual-studio-code"
       "zed"
+      # keep-sorted end
     ];
   };
 }

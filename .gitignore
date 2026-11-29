@@ -29,3 +29,6 @@ home/.pi/agent/auth.json
 
 # Cargo build output for pkgs/sisyphus.
 pkgs/sisyphus/target/
+
+# nix build output links.
+result*

@@ -78,6 +78,7 @@ homestead/
 │   └── home/              user: zsh, git, CLI tools, toolchains, dotfile links
 ├── home/                  live-editable dotfiles, mirror of $HOME
 ├── pkgs/hs.nix            the hs command
+├── lint/                  `nix fmt` / `nix flake check`: formatter, linters, banned constructs
 ├── server/compose.yaml    containers for the mini (Open WebUI)
 ├── server/sisyphus/          the overnight sisyphus's sandbox image + verify gate
 ├── pkgs/sisyphus/             the overnight sisyphus itself (Rust)
@@ -224,9 +225,32 @@ identity and defaults live in `modules/home/git.nix`.
 
 ## CI
 
-Every push and PR: evaluates every host and template, checks formatting and
-lint, builds the `mini` and `laptop` systems on Apple silicon, and runs the real
+Every push and PR: evaluates every host and template (warnings fail it), runs
+`nix fmt`'s checks, builds the `mini` and `laptop` systems on Apple silicon, and runs the real
 `bootstrap.sh` on a clean macOS runner (host `ci`), then checks the result.
+
+## Writing Nix here
+
+One way to write each thing. `nix fmt` rewrites what it can and fails on the
+rest; `nix flake check` (and CI) runs the same thing read-only.
+
+- **Layout** is `nixfmt --strict`: the output depends only on the syntax tree,
+  never on how the input was broken across lines.
+- **Unused** bindings and arguments are deleted (deadnix). statix rewrites its
+  anti-patterns (`x = x;` → `inherit x;`, `{ ... }:` → `_:`, …).
+- **Lists** between `keep-sorted` markers stay sorted. Groups keep their heading
+  comment; sorting happens inside each group.
+- **Banned**, with the replacement (lint/rules.nix): `with` → `pkgs.foo`;
+  `rec { }` → `let`; `<nixpkgs>` → a flake input; `pkgs.lib` → `lib`;
+  `builtins.foo` → `lib.foo` whenever lib has it; impure builtins
+  (`currentSystem`, `getEnv`, `fetch*`) → inputs; `"${pkg}/bin/x"` →
+  `lib.getExe`; `if c then [ … ] else [ ]` → `lib.optionals` (or
+  `optionalAttrs` / `mkIf`); string `+` → interpolation.
+- **`lib.mkForce`** and `mkOverride` need a `# why` comment on the same line.
+- **flake.lock** holds one copy of everything: inputs with their own nixpkgs
+  must `follows` ours.
+- **Eval warnings are errors** in CI and `hs check` (`abort-on-warn`), and
+  deprecated package aliases don't evaluate (`allowAliases = false`).
 
 ## If you fork this
 

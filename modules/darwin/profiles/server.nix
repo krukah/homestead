@@ -8,7 +8,7 @@
 }:
 let
   cfg = config.homestead;
-  server = cfg.server;
+  inherit (cfg) server;
   # The standalone Tailscale app (a cask on every Mac) and its CLI.
   tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
 
@@ -33,10 +33,10 @@ let
   # Add-only: `hs drift` lists models that aren't declared (`ollama rm` them).
   # System Settings → Login Items lists background jobs by the file name of the
   # program they start, so each job here starts a script with a readable name.
-  named = name: text: "${pkgs.writeShellScriptBin name text}/bin/${name}";
+  named = name: text: lib.getExe (pkgs.writeShellScriptBin name text);
 
   pullModels = named "ollama-pull-models" ''
-    ollama=${pkgs.ollama}/bin/ollama
+    ollama=${lib.getExe pkgs.ollama}
     for _ in $(seq 60); do
       $ollama list >/dev/null 2>&1 && break
       sleep 5
@@ -54,14 +54,14 @@ in
 {
   options.homestead.server = {
     sshKeys = lib.mkOption {
-      type = with lib.types; listOf str;
+      type = lib.types.listOf lib.types.str;
       default = [ ];
       example = [ "ssh-ed25519 AAAA... you@laptop" ];
       description = "Public keys allowed to SSH in as the owner (e.g. from 1Password).";
     };
 
     gpuMemoryLimitMB = lib.mkOption {
-      type = with lib.types; nullOr ints.positive;
+      type = lib.types.nullOr lib.types.ints.positive;
       default = null;
       example = 28672;
       description = ''
@@ -72,7 +72,7 @@ in
     };
 
     ollamaModels = lib.mkOption {
-      type = with lib.types; listOf str;
+      type = lib.types.listOf lib.types.str;
       default = [ ];
       example = [ "qwen3:8b" ];
       description = "Ollama models to keep pulled (name or name:tag, as in `ollama pull`).";
@@ -114,7 +114,7 @@ in
     # https://<host>.<tailnet>.ts.net:11434 (below).
     launchd.user.agents.ollama.serviceConfig = {
       ProgramArguments = [
-        "${pkgs.ollama}/bin/ollama"
+        (lib.getExe pkgs.ollama)
         "serve"
       ];
       EnvironmentVariables = {
@@ -155,7 +155,7 @@ in
 
     launchd.user.agents.ollama-proxy.serviceConfig = {
       ProgramArguments = [
-        (named "ollama-proxy" "exec ${pkgs.caddy}/bin/caddy run --adapter caddyfile --config ${ollamaProxy}")
+        (named "ollama-proxy" "exec ${lib.getExe pkgs.caddy} run --adapter caddyfile --config ${ollamaProxy}")
       ];
       RunAtLoad = true;
       KeepAlive = true;

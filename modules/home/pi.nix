@@ -47,7 +47,7 @@ in
 {
   home.packages = [ pkgs.pi-coding-agent ];
 
-  home.file.".pi/agent/models.json".text = builtins.toJSON {
+  home.file.".pi/agent/models.json".text = lib.toJSON {
     "$schema" = "https://pi.dev/schemas/models.schema.json";
     providers.ollama = {
       name = "Ollama (mini)";

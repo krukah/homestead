@@ -1,5 +1,4 @@
-{ inputs }:
-{
+{ inputs }: {
   # Build one Mac's system from the shared modules plus hosts/<host>.nix.
   mkDarwin =
     { host }:
