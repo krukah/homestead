@@ -9,11 +9,11 @@
   # Pulled automatically after `hs switch`; see what's there with `ollama list`.
   # Each fits on the GPU alone with room for context; ~180 GB on disk in all.
   # Too big for 64 GB: Inkling (smallest quant ~75 GB), GLM-4.6/4.7/5 and
-  # GLM-4.5-Air, gpt-oss:120b (65 GB), Llama 4 Scout (67 GB).
+  # GLM-4.5-Air, gpt-oss:120b (65 GB), Llama 4 Scout (67 GB). Needs MLX, which
+  # nixpkgs' Ollama is built without: qwen3.8.
   homestead.server.ollamaModels = [
     # generalists
     "qwen3:8b" # 5 GB, Alibaba: fast everyday chat
-    "qwen3.8:27b" # 18 GB, Alibaba: newest Qwen; reads images
     "gemma3:27b" # 17 GB, Google: reads images
     "mistral-small3.2:24b" # 15 GB, Mistral: reads images
     "glm-4.7-flash" # 19 GB, Zhipu: quick (MoE, 3B active)
