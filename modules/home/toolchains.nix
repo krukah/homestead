@@ -1,7 +1,8 @@
 # Language toolchains. Every one comes from Nix, so flake.lock pins all of
 # them the same way and `hs update` moves them together. Nothing here
-# downloads a compiler on its own: no rustup, elan, opam switches, stack's
-# GHCs, Go's auto-toolchains or `uv python install`. Libraries still come
+# downloads a compiler on its own: no rustup, opam switches, stack's GHCs,
+# Go's auto-toolchains or `uv python install`. The one exception is Lean (elan,
+# below). Libraries still come
 # from each ecosystem's registry (crates.io, Hackage, npm, …), pinned by the
 # project's own lockfile.
 #
@@ -80,8 +81,12 @@ in
     pkgs.stack
     # keep-sorted end
 
-    # lean: lean and lake from nixpkgs
-    pkgs.lean4
+    # lean: elan, the exception to "every compiler from Nix". A Mathlib project
+    # pins an exact release in lean-toolchain (often an rc nixpkgs never ships),
+    # and Mathlib's prebuilt oleans (`lake exe cache get`) only load in that
+    # exact build: nixpkgs' lean4 silently ignored the pin. elan reads
+    # lean-toolchain and fetches the official release, like rust-toolchain.toml.
+    pkgs.elan
 
     # jvm & scala
     # keep-sorted start
