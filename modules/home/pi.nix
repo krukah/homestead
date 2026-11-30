@@ -5,6 +5,13 @@
 # pi everywhere. On the mini pi talks to Ollama on localhost; on other Macs it
 # goes over the tailnet. settings.json is a live dotfile (home/.pi/agent/), and
 # auth.json (`/login` to Anthropic, OpenAI, …) stays local, out of the repo.
+#
+# Two fixes for qwen3-coder behind Ollama, which pi's defaults trip over:
+# - SYSTEM.md replaces pi's default system prompt, which makes the model write
+#   tool calls out as text instead of making them.
+# - extensions/edit.ts (from sisyphus, pinned by flake.lock) replaces pi's
+#   `edit`: its array-of-objects argument is something qwen3-coder can't emit,
+#   Ollama's parser fails and ends the stream with no finish_reason.
 {
   lib,
   pkgs,
@@ -59,4 +66,14 @@ in
       models = map model chatModels;
     };
   };
+
+  home.file.".pi/agent/SYSTEM.md".text = ''
+    You are a coding agent working in the repository in the current directory.
+
+    Tools: `read` shows a file, `edit` replaces exact text (oldText must match the file exactly and uniquely; keep it short), `write` creates or rewrites a whole file, `bash` runs commands. Call the tools directly; never write a tool call out as text.
+
+    Make the change, check it (build, lint, tests; for Lean, `lake env lean <file>` elaborates one file fast), and stop with a short summary of what you changed. Don't add notes or summary files.
+  '';
+
+  home.file.".pi/agent/extensions/edit.ts".source = "${inputs.sisyphus}/sandbox/edit.ts";
 }

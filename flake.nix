@@ -57,6 +57,12 @@
       url = "github:krukah/lint";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Only for its pi extension (sandbox/edit.ts, see modules/home/pi.nix).
+    sisyphus = {
+      url = "github:krukah/sisyphus";
+      flake = false;
+    };
   };
 
   outputs =

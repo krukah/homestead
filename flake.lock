@@ -173,7 +173,8 @@
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",
-        "rust-overlay": "rust-overlay"
+        "rust-overlay": "rust-overlay",
+        "sisyphus": "sisyphus"
       }
     },
     "rust-overlay": {
@@ -193,6 +194,22 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "sisyphus": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796009735,
+        "narHash": "sha256-ceU1X8m30pFUMbv8zsU0ev2FbllEZGyNCW0qvJXfGzU=",
+        "owner": "krukah",
+        "repo": "sisyphus",
+        "rev": "f84074bfe7ec52e8895e01177071fc10fd8333c5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "krukah",
+        "repo": "sisyphus",
         "type": "github"
       }
     }
