@@ -7,6 +7,11 @@
 // custom settings, run the `open default settings` command
 // from the command palette or from `Zed` application menu.
 {
+  "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
   "outline_panel": {
     "dock": "left"
   },
@@ -29,6 +34,7 @@
   "use_on_type_format": false,
   "lsp_document_colors": "background",
   "agent": {
+    "thinking_display": "always_collapsed",
     "dock": "right",
     "tool_permissions": {
       "default": "allow"
@@ -39,8 +45,10 @@
     },
     "default_profile": "write",
     "default_model": {
+      "effort": "high",
+      "enable_thinking": true,
       "provider": "zed.dev",
-      "model": "claude-sonnet-4",
+      "model": "gpt-6-luna",
     },
   },
   "terminal": {
@@ -49,10 +57,10 @@
   "project_panel": {
     "dock": "right",
   },
-  "soft_wrap": "preferred_line_length",
+  "soft_wrap": "prefer_line",
   "preferred_line_length": 120,
   "base_keymap": "VSCode",
-  "theme": "Gruvbox Dark",
+  "theme": "One Dark Pro",
   "telemetry": {
     "diagnostics": false,
     "metrics": false,

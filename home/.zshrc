@@ -106,9 +106,11 @@ source $ZSH/oh-my-zsh.sh
 export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
 export PATH="$PATH:/opt/homebrew/opt/libpq/bin"
 export PATH="$HOME/.local/bin:$PATH"
-export LDFLAGS="-L/opt/homebrew/opt/libpq/lib"
-export CPPFLAGS="-I/opt/homebrew/opt/libpq/include"
-export PKG_CONFIG_PATH="/opt/homebrew/opt/libpq/lib/pkgconfig"
+export LDFLAGS="-L/opt/homebrew/opt/libpq/lib -L/opt/homebrew/opt/openssl@3/lib"
+export CPPFLAGS="-I/opt/homebrew/opt/libpq/include -I/opt/homebrew/opt/openssl@3/include"
+# librdkafka needs OpenSSL 3: Homebrew's default openssl is 4.x, which has no ENGINE API.
+export OPENSSL_DIR="/opt/homebrew/opt/openssl@3"
+export PKG_CONFIG_PATH="/opt/homebrew/opt/openssl@3/lib/pkgconfig:/opt/homebrew/opt/libpq/lib/pkgconfig"
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/Code/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/Code/google-cloud-sdk/path.zsh.inc"; fi
 
@@ -219,3 +221,4 @@ start() {
   zellij attach "$session" 2>/dev/null \
     || zellij --session "$session" --new-session-with-layout dev
 }
+[[ -f ~/.config/zsh/prd.zsh ]] && source ~/.config/zsh/prd.zsh

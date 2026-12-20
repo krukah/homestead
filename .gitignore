@@ -38,3 +38,9 @@ home/.local/share/nvim/
 home/.local/state/nvim/
 *.bak
 home/.zshrc-e
+
+# App state that tools drop under ~/.config: IDs, telemetry flags, databases.
+home/.config/1Password/
+home/.config/cagent/
+home/.config/mintlify/
+home/.config/zed/prompts/prompts-library-db.0.mdb/
