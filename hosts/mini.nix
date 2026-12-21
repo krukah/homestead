@@ -5,6 +5,9 @@ _: {
 
   homestead.profiles.server.enable = true;
 
+  # robopoker.io, moved off AWS on 2026-12-05; see modules/darwin/profiles/robopoker.nix.
+  homestead.profiles.robopoker.enable = true;
+
   # Pulled automatically after `hs switch`; see what's there with `ollama list`.
   # Each fits on the GPU alone with room for context; ~315 GB on disk in all.
   # Too big for 64 GB: Inkling (smallest quant ~75 GB), GLM-4.6/4.7/5 and
