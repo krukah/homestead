@@ -38,7 +38,7 @@ let
     StandardErrorPath = "${logs}/${name}.log";
   };
   awaitDatabase = ''
-    until ${postgres}/bin/pg_isready -q -h localhost -p 5433; do sleep 2; done
+    until ${lib.getExe' postgres "pg_isready"} -q -h localhost -p 5433; do sleep 2; done
   '';
   awaitBackend = ''
     until ${lib.getExe pkgs.curl} -fsS -o /dev/null http://127.0.0.1:8888/health; do sleep 10; done
@@ -66,7 +66,8 @@ let
   '';
 in
 {
-  options.homestead.profiles.robopoker.enable = lib.mkEnableOption "robopoker's database, trainer, backend and site";
+  options.homestead.profiles.robopoker.enable =
+    lib.mkEnableOption "robopoker's database, trainer, backend and site";
 
   options.homestead.robopoker = {
     regime = lib.mkOption {
@@ -84,6 +85,11 @@ in
       default = "v1";
       description = "The blueprint's `--version`.";
     };
+    train = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Run the MCCFR trainer, which keeps updating the blueprint the backend serves.";
+    };
   };
 
   config = lib.mkIf cfg.profiles.robopoker.enable {
@@ -99,7 +105,7 @@ in
     launchd.user.agents.rbp-postgres.serviceConfig = {
       ProgramArguments = [
         (named "rbp-postgres" ''
-          ${postgres}/bin/postgres -D ${local}/postgres -k /tmp &
+          ${lib.getExe' postgres "postgres"} -D ${local}/postgres -k /tmp &
           pid=$!
           trap 'kill -INT $pid' TERM INT
           wait $pid
@@ -115,22 +121,25 @@ in
     # `local.sh resume` carries on the recorded run (.local/state) and exits 0
     # when stopped with `./scripts/run/local.sh stop`, so only a failure restarts
     # it. SIGTERM makes the trainer flush the blueprint first, which takes minutes.
-    launchd.user.agents.rbp-trainer.serviceConfig = {
-      ProgramArguments = [
-        (named "rbp-trainer" ''
-          ${awaitDatabase}
-          exec /bin/bash ${repo}/scripts/run/local.sh resume
-        '')
-      ];
-      WorkingDirectory = repo;
-      EnvironmentVariables.PATH = path;
-      RunAtLoad = true;
-      KeepAlive.SuccessfulExit = false;
-      ThrottleInterval = 300;
-      ExitTimeOut = 900;
-      ProcessType = "Standard";
-    }
-    // log "rbp-trainer";
+    # Off unless `homestead.robopoker.train` is set.
+    launchd.user.agents.rbp-trainer = lib.mkIf rbp.train {
+      serviceConfig = {
+        ProgramArguments = [
+          (named "rbp-trainer" ''
+            ${awaitDatabase}
+            exec /bin/bash ${repo}/scripts/run/local.sh resume
+          '')
+        ];
+        WorkingDirectory = repo;
+        EnvironmentVariables.PATH = path;
+        RunAtLoad = true;
+        KeepAlive.SuccessfulExit = false;
+        ThrottleInterval = 300;
+        ExitTimeOut = 900;
+        ProcessType = "Standard";
+      }
+      // log "rbp-trainer";
+    };
 
     launchd.user.agents.rbp-backend.serviceConfig = {
       ProgramArguments = [
@@ -227,7 +236,7 @@ in
           dir=${cfg.home}/Backups/rbp/nightly
           mkdir -p "$dir"
           out="$dir/rbp-$(date +%F).dump"
-          ${postgres}/bin/pg_dump -h localhost -p 5433 -U postgres -Fc -Z 6 \
+          ${lib.getExe' postgres "pg_dump"} -h localhost -p 5433 -U postgres -Fc -Z 6 \
             -T 'isomorphism_*' -T 'backup_*' -f "$out.partial" rbp
           mv "$out.partial" "$out"
           ls -1t "$dir"/rbp-*.dump | tail -n +8 | xargs rm -f
