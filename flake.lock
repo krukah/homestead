@@ -68,6 +68,26 @@
         "type": "github"
       }
     },
+    "lint": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795990733,
+        "narHash": "sha256-gNxJ+VKgZWVbs11zKbhaSExNoymjhD5msLShujpLdg8=",
+        "owner": "krukah",
+        "repo": "lint",
+        "rev": "7e7946b0007b75199e9b5d4e24b97ede93bcc868",
+        "type": "github"
+      },
+      "original": {
+        "owner": "krukah",
+        "repo": "lint",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -148,6 +168,7 @@
         "home-manager": "home-manager",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
+        "lint": "lint",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
