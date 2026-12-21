@@ -18,9 +18,9 @@
           packages = [
             pkgs.ocaml
             pkgs.dune_3
-            ocamlPackages.ocaml-lsp
-            ocamlPackages.ocamlformat
-            ocamlPackages.utop
+            pkgs.ocamlPackages.ocaml-lsp
+            pkgs.ocamlPackages.ocamlformat
+            pkgs.ocamlPackages.utop
           ];
 
         };
