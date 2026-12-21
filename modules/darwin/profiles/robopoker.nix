@@ -38,7 +38,7 @@ let
     StandardErrorPath = "${logs}/${name}.log";
   };
   awaitDatabase = ''
-    until ${lib.getExe' postgres "pg_isready"} -q -h localhost -p 5433; do sleep 2; done
+    until ${lib.getExe' postgres "pg_isready"} -q -h localhost -p 5433 -U postgres; do sleep 2; done
   '';
   awaitBackend = ''
     until ${lib.getExe pkgs.curl} -fsS -o /dev/null http://127.0.0.1:8888/health; do sleep 10; done
