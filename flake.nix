@@ -52,17 +52,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # `nix fmt` and the format/lint check: one way to write each thing.
-    lint = {
-      url = "github:krukah/lint";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Only for its pi extension (sandbox/edit.ts, see modules/home/pi.nix).
-    sisyphus = {
-      url = "github:krukah/sisyphus";
-      flake = false;
-    };
   };
 
   outputs =
@@ -70,13 +59,9 @@
     let
       inherit (nixpkgs) lib;
       homestead = import ./lib { inherit inputs; };
+      # `nix fmt` and the format/lint check (lib/lint): one way to write each thing.
       # home/ is other tools' config files, not ours to restyle.
-      treefmt =
-        pkgs:
-        inputs.lint.lib.treefmt {
-          inherit pkgs;
-          excludes = [ "home/**" ];
-        };
+      treefmt = pkgs: pkgs.callPackage ./lib/lint/treefmt.nix { excludes = [ "home/**" ]; };
 
       # Darwin is the real target. The Linux systems exist so the helper
       # package and dev shell can be built and tested anywhere.
@@ -107,6 +92,9 @@
         ci = homestead.mkDarwin { host = "ci"; };
       };
 
+      # Per-project dev shells: `nix flake init -t github:krukah/homestead#rust`.
+      templates = import ./templates;
+
       packages = forAllSystems (pkgs: {
         hs = pkgs.callPackage ./pkgs/hs.nix { };
       });
@@ -121,7 +109,7 @@
         };
       });
 
-      # `nix fmt`: format, then lint (github:krukah/lint).
+      # `nix fmt`: format, then lint (lib/lint).
       formatter = forAllSystems treefmt;
 
       checks =
@@ -129,10 +117,7 @@
           (forAllSystems (pkgs: {
             # The tree is already exactly what `nix fmt` would make it, lints included.
             fmt = (treefmt pkgs).check self;
-            lockfile = inputs.lint.lib.lockfile {
-              inherit pkgs;
-              lockfile = ./flake.lock;
-            };
+            lockfile = pkgs.callPackage ./lib/lint/lockfile.nix { } ./flake.lock;
           }))
           {
             # On a Mac, also build every machine's full system closure.

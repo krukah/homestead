@@ -9,7 +9,7 @@
 # Two fixes for qwen3-coder behind Ollama, which pi's defaults trip over:
 # - SYSTEM.md replaces pi's default system prompt, which makes the model write
 #   tool calls out as text instead of making them.
-# - extensions/edit.ts (from sisyphus, pinned by flake.lock) replaces pi's
+# - extensions/edit.ts (./pi-edit.ts) replaces pi's
 #   `edit`: its array-of-objects argument is something qwen3-coder can't emit,
 #   Ollama's parser fails and ends the stream with no finish_reason.
 {
@@ -75,5 +75,5 @@ in
     Make the change, check it (build, lint, tests; for Lean, `lake env lean <file>` elaborates one file fast), and stop with a short summary of what you changed. Don't add notes or summary files.
   '';
 
-  home.file.".pi/agent/extensions/edit.ts".source = "${inputs.sisyphus}/sandbox/edit.ts";
+  home.file.".pi/agent/extensions/edit.ts".source = ./pi-edit.ts;
 }

@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   # Fast: evaluate every machine for every system (any eval warning, such as a
-  # renamed option, is an error), then the format + lint check (github:krukah/lint).
+  # renamed option, is an error), then the format + lint check (lib/lint).
   check:
     runs-on: ubuntu-latest
     steps:
@@ -22,6 +22,25 @@ jobs:
         run: nix flake check --no-build --all-systems --option abort-on-warn true
       - name: Format and lint
         run: nix build -L .#checks.x86_64-linux.fmt .#checks.x86_64-linux.lockfile
+
+  # Every project template inits into an empty project and its dev shell builds.
+  template:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [default, rust, node, python, go, haskell, zig, ocaml, scala]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - name: init + develop (${{ matrix.name }})
+        run: |
+          dir="$(mktemp -d)"
+          cd "$dir"
+          git init -q
+          nix flake init -t "$GITHUB_WORKSPACE#${{ matrix.name }}"
+          git add -A
+          nix develop --option abort-on-warn true -c true
 
   # Build each Mac's full system closure on real Apple silicon.
   build:

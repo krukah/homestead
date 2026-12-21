@@ -21,7 +21,7 @@ in
   options.homestead.launchAgents = lib.mkOption {
     type = lib.types.listOf lib.types.str;
     default = [ ];
-    example = [ "io.github.krukah.sisyphus" ];
+    example = [ "com.example.agent" ];
     description = ''
       Labels of launch agents in ~/Library/LaunchAgents that a tool installs and
       manages itself (outside homestead), so `hs drift` doesn't report them.

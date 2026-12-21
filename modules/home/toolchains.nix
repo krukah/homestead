@@ -7,7 +7,7 @@
 # project's own lockfile.
 #
 # A project that needs a different version gets it from its own flake's dev
-# shell:  nix flake init -t github:krukah/templates#rust
+# shell:  nix flake init -t github:krukah/homestead#rust
 {
   inputs,
   lib,
