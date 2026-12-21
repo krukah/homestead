@@ -21,6 +21,7 @@ let
       "rust-analyzer"
       "rust-src"
     ];
+    targets = [ "wasm32-unknown-unknown" ]; # trunk and cargo-leptos build for the browser
   };
   # Nightly stays off PATH so it can't shadow stable: `nightly cargo miri test`.
   nightlyToolchain = rustBin.selectLatestNightlyWith (

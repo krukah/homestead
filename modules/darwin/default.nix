@@ -8,6 +8,7 @@
     ./hs.nix
     ./profiles/workstation.nix
     ./profiles/server.nix
+    ./profiles/robopoker.nix
   ];
 
   options.homestead = {
