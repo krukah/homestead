@@ -75,11 +75,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795990733,
-        "narHash": "sha256-gNxJ+VKgZWVbs11zKbhaSExNoymjhD5msLShujpLdg8=",
+        "lastModified": 1797821556,
+        "narHash": "sha256-bCyj8N83Ov9YOxeL+WFe4jDoiQXfsSlEj8R/g+jYW84=",
         "owner": "krukah",
         "repo": "lint",
-        "rev": "7e7946b0007b75199e9b5d4e24b97ede93bcc868",
+        "rev": "e6e5edfc9d91ac9068dc696be8285e8b1d709466",
         "type": "github"
       },
       "original": {
